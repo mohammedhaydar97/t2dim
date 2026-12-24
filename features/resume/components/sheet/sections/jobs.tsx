@@ -89,7 +89,7 @@ function JobEntry({ listKey, job, index, count, tone }: {
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline' }}>
               <Editable
                 as="strong" value={job.company} placeholder={listKey === 'vol' ? 'Organization' : 'Employer'} onCommit={(company) => set({ company })}
-                style={{ textTransform: 'uppercase', fontWeight: 700 }}
+                style={{ fontWeight: 700 }}
               />
               <span className={job.location ? '' : 'np'}>,</span>
               <Editable as="span" value={job.location} placeholder="City, State" onCommit={(location) => set({ location })} style={{ marginInlineStart: 4 }} />
@@ -120,7 +120,7 @@ function JobEntry({ listKey, job, index, count, tone }: {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px' }}>
           <Editable
             as="strong" value={job.role} placeholder="Position" onCommit={(role) => set({ role })}
-            style={{ fontSize: 14, textTransform: 'uppercase', letterSpacing: '.02em', color: theme.roleColor }}
+            style={{ fontSize: 14, color: theme.roleColor }}
           />
           <span className="po" style={{ fontSize: 12, color: tone.muted }}>{[etText, wtText].filter(Boolean).join(' · ')}</span>
           <span className="np wt" role="group" aria-label="Employment type">
