@@ -115,15 +115,22 @@ export function TrackerBoard({ resumes, resumesUnavailable }: { resumes: ResumeO
                   </div>
                 </div>
               ))}
-              {cards.length === 0 && (
-                <button
-                  onClick={() => setCard({ id: null, stageId: stage.id })}
-                  className="rounded-lg border border-dashed py-6 text-center text-xs text-muted-foreground hover:bg-muted"
-                >
-                  {q ? 'No matches' : 'Drag a card here or add one'}
-                </button>
-              )}
-              <div key={`${stage.id}:${cards.length}`} data-swapy-slot={`${stage.id}:${cards.length}`} className="min-h-10 flex-1" />
+              {/* The slot after the last card. Swapy slots must hold only cards, so in an empty stage the slot itself is the
+                  dashed drop box and its label floats over it without catching the pointer. */}
+              <div className="relative flex flex-1 flex-col">
+                <div
+                  key={`${stage.id}:${cards.length}`} data-swapy-slot={`${stage.id}:${cards.length}`}
+                  className={cn(
+                    'flex-1 rounded-lg transition-colors data-[swapy-highlighted]:bg-primary/10',
+                    cards.length === 0 ? 'min-h-24 border border-dashed' : 'min-h-10',
+                  )}
+                />
+                {cards.length === 0 && (
+                  <span className="pointer-events-none absolute inset-0 grid place-items-center px-3 text-center text-xs text-muted-foreground">
+                    {q ? 'No matches' : 'Drag a card here, or use +'}
+                  </span>
+                )}
+              </div>
             </div>
           </section>
         ))}
