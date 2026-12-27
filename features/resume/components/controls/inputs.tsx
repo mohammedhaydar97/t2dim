@@ -74,3 +74,6 @@ export function AutoSlider({ label, on, value, onToggle, onChange }: {
     </div>
   )
 }
+
+/** The word for a 0–6 step: Tightest … Loosest. */
+export const stepWord = (v: number) => STEP_WORDS[v] ?? String(v)

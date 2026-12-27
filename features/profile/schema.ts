@@ -1,14 +1,12 @@
-import { z } from 'zod'
+import { CvDocumentSchema, type CvDocument } from '@/features/resume/schema'
+import { withBlankContent, sampleDocument } from '@/features/resume/model/defaults'
 
-/** The details you type again and again: used to fill new CVs and applications. */
-export const ProfileSchema = z.object({
-  name: z.string().max(80).default(''),
-  phone: z.string().max(40).default(''),
-  email: z.string().max(120).default(''),
-  location: z.string().max(120).default(''),
-  /** A square JPEG data URL, put on every new CV. */
-  photo: z.string().max(200_000).default(''),
-})
+/**
+ * The profile is a CV: you fill it in CV Studio, exactly like a resume, and every new CV starts as a copy of it.
+ * It uses the CV's own schema, so nothing is lost or translated between the two.
+ */
+export const ProfileSchema = CvDocumentSchema
+export type Profile = CvDocument
 
-export type Profile = z.infer<typeof ProfileSchema>
-export const EMPTY_PROFILE: Profile = { name: '', phone: '', email: '', location: '', photo: '' }
+/** An empty profile: the default layout with blank content, ready to fill. */
+export const emptyProfile = (): Profile => ({ ...withBlankContent(sampleDocument()), title: '' })

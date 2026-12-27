@@ -6,6 +6,8 @@ import { useEffect, useLayoutEffect, useRef } from 'react'
 type Options = {
   /** Dragging is off while false (for example while a search is filtering the list). */
   enabled?: boolean
+  /** 'none' drops the settle animation (the fastest drag). Default 'dynamic'. */
+  animation?: 'dynamic' | 'spring' | 'none'
   /** True once the container is on the page (it may render after a loading state). */
   ready: boolean
   /** Changes whenever the slots or the items in them change, so Swapy re-reads the DOM. */
@@ -19,7 +21,7 @@ type Options = {
  * inside the element this returns the ref for. React stays in charge of the DOM (manualSwap): after a drop
  * `onSwap` gets the new arrangement and the caller saves it, then renders it.
  */
-export function useSwapy<T extends HTMLElement>({ enabled = true, ready, signature, onSwap }: Options) {
+export function useSwapy<T extends HTMLElement>({ enabled = true, animation = 'dynamic', ready, signature, onSwap }: Options) {
   const container = useRef<T>(null)
   const swapy = useRef<Swapy | null>(null)
   const handler = useRef(onSwap)
@@ -29,7 +31,7 @@ export function useSwapy<T extends HTMLElement>({ enabled = true, ready, signatu
   useEffect(() => {
     const el = container.current
     if (!el || !ready) return
-    const s = createSwapy(el, { manualSwap: true, swapMode: 'drop', animation: 'dynamic', autoScrollOnDrag: true, enabled })
+    const s = createSwapy(el, { manualSwap: true, swapMode: 'drop', animation, autoScrollOnDrag: true, enabled })
     s.onSwap((e) => {
       const map = e.newSlotItemMap.asObject
       // Swapy finishes its own drop animation first; React renders the new arrangement right after.
@@ -37,7 +39,7 @@ export function useSwapy<T extends HTMLElement>({ enabled = true, ready, signatu
     })
     swapy.current = s
     return () => { s.destroy(); swapy.current = null }
-  }, [enabled, ready])
+  }, [enabled, animation, ready])
 
   useLayoutEffect(() => { swapy.current?.update() }, [signature])
 

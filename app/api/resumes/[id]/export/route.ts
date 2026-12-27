@@ -1,5 +1,5 @@
 import { verifySessionForApi } from '@/lib/auth/api'
-import { resumesApi } from '@/features/resume/api'
+import { getResume } from '@/features/resume/queries'
 import { renderPdf } from '@/features/resume/integrations/pdf'
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -7,7 +7,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   if (denied) return denied
 
   const { id } = await params
-  const upstream = await renderPdf(await resumesApi.get(id))
+  const resume = await getResume(id)
+  if (!resume) return Response.json({ message: 'Not found' }, { status: 404 })
+  const upstream = await renderPdf({ id: resume.id, title: resume.title, data: resume.data, updatedAt: resume.updatedAt })
   if (!upstream.ok) return Response.json({ message: 'PDF render failed' }, { status: 502 })
 
   return new Response(upstream.body, {

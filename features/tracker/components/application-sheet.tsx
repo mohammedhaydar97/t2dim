@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { trackerActions } from '../state/store'
 import { ResumePicker } from './resume-picker'
+import { StarRating } from './star-rating'
 import type { Application, Pipeline, ResumeOption } from '../schema'
 
 const field = 'grid gap-1.5'
@@ -25,7 +26,7 @@ type Props = {
   onClose: () => void
 }
 
-/** "Beirut, Lebanon" -> city and country (the text after the last comma). A place with no comma is kept as the city. */
+/** "Beirut, Lebanon" -> city and state (the text after the last comma). A place with no comma is kept as the city. */
 const splitPlace = (loc: string) => {
   const i = loc.lastIndexOf(',')
   return i < 0 ? { city: loc.trim(), country: '' } : { city: loc.slice(0, i).trim(), country: loc.slice(i + 1).trim() }
@@ -37,7 +38,7 @@ const toHref = (u: string) => (/^https?:\/\//i.test(u) ? u : u ? `https://${u}` 
 export function ApplicationSheet({ pipeline, app, stageId, resumes, resumesUnavailable, onClose }: Props) {
   const [form, setForm] = useState({
     company: app?.company ?? '', role: app?.role ?? '', ...splitPlace(app?.location ?? ''), salary: app?.salary ?? '',
-    url: app?.url ?? '', appliedAt: app?.appliedAt ?? '', notes: app?.notes ?? '', stageId: app?.stageId ?? stageId, resumeId: app?.resumeId ?? '',
+    url: app?.url ?? '', appliedAt: app?.appliedAt ?? '', notes: app?.notes ?? '', stageId: app?.stageId ?? stageId, resumeId: app?.resumeId ?? '', rating: app?.rating ?? 0,
   })
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -73,6 +74,10 @@ export function ApplicationSheet({ pipeline, app, stageId, resumes, resumesUnava
             <div className={field}><Label htmlFor="ap-company">Company</Label><Input id="ap-company" value={form.company} onChange={set('company')} autoFocus placeholder="Acme Inc." /></div>
             <div className={field}><Label htmlFor="ap-role">Role</Label><Input id="ap-role" value={form.role} onChange={set('role')} placeholder="Product Designer" /></div>
             <div className={field}>
+              <Label>Rating</Label>
+              <StarRating value={form.rating} onChange={(rating) => setForm((f) => ({ ...f, rating }))} />
+            </div>
+            <div className={field}>
               <Label htmlFor="ap-stage">Stage</Label>
               <select id="ap-stage" className={select} value={form.stageId} onChange={set('stageId')}>
                 {pipeline.stages.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -80,7 +85,7 @@ export function ApplicationSheet({ pipeline, app, stageId, resumes, resumesUnava
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className={field}><Label htmlFor="ap-city">City</Label><Input id="ap-city" value={form.city} onChange={set('city')} placeholder="Beirut" autoComplete="address-level2" /></div>
-              <div className={field}><Label htmlFor="ap-country">Country</Label><Input id="ap-country" value={form.country} onChange={set('country')} placeholder="Lebanon" autoComplete="country-name" /></div>
+              <div className={field}><Label htmlFor="ap-country">State</Label><Input id="ap-country" value={form.country} onChange={set('country')} placeholder="Mount Lebanon" autoComplete="address-level1" /></div>
             </div>
             <div className={field}><Label htmlFor="ap-sal">Salary</Label><Input id="ap-sal" value={form.salary} onChange={set('salary')} placeholder="$80k" /></div>
             <div className={field}><Label htmlFor="ap-date">Date applied</Label><Input id="ap-date" type="date" value={form.appliedAt} onChange={set('appliedAt')} /></div>

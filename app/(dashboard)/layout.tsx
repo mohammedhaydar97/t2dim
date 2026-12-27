@@ -3,6 +3,8 @@ import { AppSidebar } from '@/components/dashboard/app-sidebar'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import { ProfileHydrator } from '@/features/profile/components/profile-hydrator'
+import { getProfile } from '@/features/profile/queries'
 import { verifySession } from '@/lib/auth/dal'
 
 // Cache Components: the shell is static; anything reading the session
@@ -10,6 +12,12 @@ import { verifySession } from '@/lib/auth/dal'
 async function SessionSidebar() {
   const session = await verifySession()
   return <AppSidebar role={session.role} />
+}
+
+/** Loads the saved profile first, so every dashboard screen (and new CVs) can use it. */
+async function WithProfile({ children }: { children: React.ReactNode }) {
+  const { userId, profile } = await getProfile()
+  return <><ProfileHydrator userId={userId} profile={profile} />{children}</>
 }
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +32,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="ml-auto"><ThemeToggle /></div>
         </header>
         <div className="p-6">
-          <Suspense fallback={<Skeleton className="h-40 w-full" />}>{children}</Suspense>
+          <Suspense fallback={<Skeleton className="h-40 w-full" />}><WithProfile>{children}</WithProfile></Suspense>
         </div>
       </SidebarInset>
     </SidebarProvider>

@@ -5,8 +5,17 @@ import { normalize, plain, safeHref, serialize } from '../../model/richtext'
 
 type Tag = 'h1' | 'h2' | 'div' | 'p' | 'span' | 'strong' | 'li'
 
-/** Text as the person typed it, with non-breaking spaces normalised. */
-const rawText = (el: HTMLElement) => String(el.innerText || '').replace(/ /g, ' ')
+/**
+ * Text as the person typed it, with non-breaking spaces normalised. innerText follows CSS text-transform, so a name
+ * the template shows in capitals would be saved in capitals: switch the transform off while reading.
+ */
+const rawText = (el: HTMLElement) => {
+  const prev = el.style.textTransform
+  el.style.textTransform = 'none'
+  const text = String(el.innerText || '').replace(/\u00a0/g, ' ')
+  el.style.textTransform = prev
+  return text
+}
 /** One line: inner line breaks collapse to spaces. */
 export const oneLine = (t: string) => t.replace(/\s*\n+\s*/g, ' ').trim()
 /** Several lines: at most one blank line in a row. */
@@ -15,6 +24,17 @@ export const multiLine = (t: string) => t.replace(/\n{3,}/g, '\n\n').trim()
 /** Enter finishes a one-line field instead of adding a line break. */
 export const blurOnEnter = (e: KeyboardEvent<HTMLElement>) => {
   if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() }
+}
+
+/**
+ * Shows the placeholder whenever the field has no text, including after the text was typed and deleted.
+ * Deleting all text can leave a stray line break behind, which stops the placeholder from showing: clear it.
+ */
+function refreshPlaceholder(el: HTMLElement, placeholder: string | undefined) {
+  const empty = !(el.textContent || '').replace(/\u200b/g, '').length
+  if (empty && el.firstChild && !el.querySelector(':not(br)')) el.replaceChildren()
+  if (empty && placeholder) el.setAttribute('data-ph', placeholder)
+  else el.removeAttribute('data-ph')
 }
 
 type Props = {
@@ -46,7 +66,9 @@ export function Editable({ as = 'div', value, onCommit, multiline, rich, placeho
 
   const sync = () => {
     const el = ref.current
-    if (!el || document.activeElement === el) return
+    if (!el) return
+    refreshPlaceholder(el, placeholder)
+    if (document.activeElement === el) return
     if (rich) {
       if (applied.current === latest.current) return
       const want = normalize(latest.current)
@@ -55,6 +77,7 @@ export function Editable({ as = 'div', value, onCommit, multiline, rich, placeho
     } else if (el.textContent !== latest.current) {
       el.textContent = latest.current
     }
+    refreshPlaceholder(el, placeholder)
   }
   useLayoutEffect(() => {
     latest.current = value
@@ -73,6 +96,7 @@ export function Editable({ as = 'div', value, onCommit, multiline, rich, placeho
       suppressContentEditableWarning
       spellCheck={false}
       style={rich ? { whiteSpace: 'pre-line', ...style } : style}
+      onInput={(e) => refreshPlaceholder(e.currentTarget, placeholder)}
       onKeyDown={onKeyDown ?? (multiline ? undefined : blurOnEnter)}
       onPaste={rich ? (e) => {
         // Paste text only, so nothing arrives with its own fonts and colours.

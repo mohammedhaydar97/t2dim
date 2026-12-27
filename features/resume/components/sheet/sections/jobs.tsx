@@ -91,8 +91,12 @@ function JobEntry({ listKey, job, index, count, tone }: {
                 as="strong" value={job.company} placeholder={listKey === 'vol' ? 'Organization' : 'Employer'} onCommit={(company) => set({ company })}
                 style={{ fontWeight: 700 }}
               />
-              <span className={job.location ? '' : 'np'}>,</span>
-              <Editable as="span" value={job.location} placeholder="City, State" onCommit={(location) => set({ location })} style={{ marginInlineStart: 4 }} />
+              <span className={job.location || job.state || job.country ? '' : 'np'}>,</span>
+              <Editable as="span" value={job.location} placeholder="City" onCommit={(location) => set({ location })} style={{ marginInlineStart: 4 }} />
+              <span className={job.location && (job.state || job.country) ? '' : 'np'}>,</span>
+              <Editable as="span" value={job.state} placeholder="State" onCommit={(state) => set({ state })} style={{ marginInlineStart: 4 }} />
+              <span className={(job.location || job.state) && job.country ? '' : 'np'}>,</span>
+              <Editable as="span" value={job.country} placeholder="Country" onCommit={(country) => set({ country })} style={{ marginInlineStart: 4 }} />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px 10px' }}>
               <DateRange value={job} onChange={set} />
@@ -148,7 +152,11 @@ function JobEntry({ listKey, job, index, count, tone }: {
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px', fontSize: 12, color: tone.muted, marginTop: 2 }}>
           <DateRange value={job} onChange={set} />
           <span className="po" style={{ color: tone.muted, fontSize: 12 }}>{dateText}</span>
-          <Editable as="span" value={job.location} placeholder="Location" onCommit={(location) => set({ location })} />
+          <Editable as="span" value={job.location} placeholder="City" onCommit={(location) => set({ location })} />
+          <span className={job.location && (job.state || job.country) ? '' : 'np'}>,</span>
+          <Editable as="span" value={job.state} placeholder="State" onCommit={(state) => set({ state })} />
+          <span className={(job.location || job.state) && job.country ? '' : 'np'}>,</span>
+          <Editable as="span" value={job.country} placeholder="Country" onCommit={(country) => set({ country })} />
         </div>
       )}
       <Bullets listKey={listKey} job={job} />

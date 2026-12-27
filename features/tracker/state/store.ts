@@ -1,50 +1,12 @@
-import { useSyncExternalStore } from 'react'
+import { createMemoryStore } from '@/lib/memory-store'
 import { initialState, uid } from '../model/defaults'
-import { TrackerStateSchema, type Application, type Pipeline, type TrackerState } from '../schema'
+import { type Application, type Pipeline, type TrackerState } from '../schema'
 
-// Saved in the browser for now. To sync with the backend, replace load() and
-// persist() below (and nothing else): the components only use the actions.
-const KEY = 'jobhunting:tracker:v1'
+// Kept in memory only: a refresh clears it.
+const store = createMemoryStore<TrackerState>(initialState)
+const update = store.update
 
-let state: TrackerState | null = null
-const listeners = new Set<() => void>()
-
-function load(): TrackerState {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const parsed = TrackerStateSchema.safeParse(JSON.parse(raw))
-      if (parsed.success && parsed.data.pipelines.some((p) => p.id === parsed.data.activePipelineId)) return parsed.data
-    }
-  } catch { /* unreadable: start fresh */ }
-  return initialState()
-}
-
-function persist(s: TrackerState) {
-  try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage full or blocked */ }
-}
-
-const emit = () => listeners.forEach((l) => l())
-
-function subscribe(l: () => void) {
-  listeners.add(l)
-  const onStorage = (e: StorageEvent) => { if (e.key === KEY) { state = load(); emit() } }
-  window.addEventListener('storage', onStorage)
-  return () => { listeners.delete(l); window.removeEventListener('storage', onStorage) }
-}
-
-const getSnapshot = () => (state ??= load())
-/** null on the server and while hydrating: nothing is rendered from saved data until then. */
-const getServerSnapshot = () => null
-
-const update = (fn: (s: TrackerState) => TrackerState) => {
-  const next = fn(getSnapshot())
-  state = next
-  persist(next)
-  emit()
-}
-
-export const useTracker = () => useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
+export const useTracker = store.use
 
 export type ApplicationDraft = Partial<Omit<Application, 'id' | 'createdAt'>> & Pick<Application, 'pipelineId' | 'stageId'>
 
@@ -82,7 +44,7 @@ export const trackerActions = {
     update((s) => ({
       ...s,
       applications: [...s.applications, {
-        company: '', role: '', location: '', url: '', salary: '', appliedAt: '', notes: '', resumeId: '', resumeTitle: '', ...d, id: uid(), createdAt: new Date().toISOString(),
+        company: '', role: '', location: '', url: '', salary: '', appliedAt: '', notes: '', rating: 0, resumeId: '', resumeTitle: '', ...d, id: uid(), createdAt: new Date().toISOString(),
       }],
     })),
 

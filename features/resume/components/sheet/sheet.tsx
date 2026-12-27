@@ -103,29 +103,31 @@ function usePageCount(sheet: RefObject<HTMLDivElement | null>, pageHeight: numbe
   return pages
 }
 
-const MIN_FIT = 0.5
 const MAX_FIT = 1.4
+/** Room kept on each side of the page for the entry tools and the page-gap edges, so nothing sticks out. */
+const GUTTER = 48
 
 /**
- * How much to enlarge or shrink the sheet so it fills the canvas next to the side panel.
- * The zoom control in the top bar is applied on top of this.
+ * The page size on screen: fills the canvas next to the side panel, times the zoom control, but never wider
+ * than the canvas. So the page always fits by itself and the canvas never needs a sideways scrollbar.
  */
-function useFitToWidth(pageWidth: string) {
+function useFitToWidth(pageWidth: string, zoom: number) {
   const [width, setWidth] = useState(0)
   useEffect(() => {
     const canvas = document.querySelector<HTMLElement>('.st-canvas')
     if (!canvas) return
     const measure = () => {
       const cs = getComputedStyle(canvas)
-      setWidth(canvas.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight))
+      setWidth(canvas.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - GUTTER * 2)
     }
     measure()
     const ro = new ResizeObserver(measure)
     ro.observe(canvas)
     return () => ro.disconnect()
   }, [])
-  if (width <= 0) return 1
-  return Math.max(MIN_FIT, Math.min(MAX_FIT, width / parseFloat(pageWidth)))
+  if (width <= 0) return zoom
+  const fits = width / parseFloat(pageWidth)
+  return Math.min(fits, Math.min(MAX_FIT, fits) * zoom)
 }
 
 /** The printable CV page with everything on it. */
@@ -134,13 +136,13 @@ export function Sheet() {
   const prev = ui.preview ? 'prev' : ''
   const area = useRef<HTMLDivElement>(null)
   const fitZoom = usePreviewZoom(area, ui.preview, theme.sw, ui.exitPreview)
-  const widthFit = useFitToWidth(theme.sw)
+  const pageZoom = useFitToWidth(theme.sw, theme.zoom)
   const sheetRef = useRef<HTMLDivElement>(null)
   const pages = usePageCount(sheetRef, parseFloat(theme.sh))
 
   return (
-    // Centred column; "safe" keeps the left edge reachable when the window is narrower than the page.
-    <div ref={area} className={`shw ${prev}`} style={{ overflowX: 'auto', paddingBottom: 8, display: 'flex', flexDirection: 'column', alignItems: 'safe center' }}>
+    // Centred column. The page is sized to fit (useFitToWidth), so nothing is cut off by the clip.
+    <div ref={area} className={`shw ${prev}`} style={{ overflowX: 'clip', paddingBottom: 8, display: 'flex', flexDirection: 'column', alignItems: 'safe center' }}>
       {ui.preview && (
         <button className="pexit" onClick={ui.exitPreview} aria-label="Exit preview">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
@@ -153,7 +155,7 @@ export function Sheet() {
         ref={sheetRef} className={`sheet ${prev}`} dir={theme.dir}
         style={{
           ['--ph' as string]: theme.sh, width: theme.sw, minHeight: 'calc(var(--ph) * var(--pages, 1))', position: 'relative', flex: 'none', background: '#fff', color: '#1d2430',
-          boxShadow: '0 2px 4px rgba(20,22,26,.08),0 12px 32px rgba(20,22,26,.12)', zoom: fitZoom ?? theme.zoom * widthFit, fontFamily: theme.font,
+          boxShadow: '0 2px 4px rgba(20,22,26,.08),0 12px 32px rgba(20,22,26,.12)', zoom: fitZoom ?? pageZoom, fontFamily: theme.font,
           fontSize: theme.fs, wordSpacing: theme.ws, letterSpacing: theme.ls, lineHeight: 1.5, display: 'flex', flexDirection: 'column',
         } as CSSProperties}
       >

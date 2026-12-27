@@ -4,7 +4,7 @@ export const uid = () => 'i' + Date.now().toString(36) + Math.floor(Math.random(
 
 export const newJob = (): Job => ({
   id: uid(), role: '', company: '', start: '', end: '', current: false, hideEnd: false, hideMonth: false, desc: '', listTitle: 'Achievements / Tasks',
-  bullets: '', contactName: '', contactInfo: '', location: '', workType: '', empType: '', dates: '',
+  bullets: '', contactName: '', contactInfo: '', location: '', state: '', country: '', workType: '', empType: '', dates: '',
 })
 
 export const newEducation = (): Education => ({
@@ -28,7 +28,7 @@ const SAMPLE_CONTENT = {
       desc: 'Mentor early-career designers through portfolio reviews.', listTitle: 'Tasks',
       bullets: 'Run monthly critique sessions\nHelp members prepare for interviews' },
   ],
-  edu: [{ id: 'd1', degree: 'BA, Interaction Design', school: 'State University', dates: '2015 – 2019' }],
+  edu: [{ id: 'd1', degree: 'BA, Interaction Design', school: 'State University', start: '2015-09', end: '2019-05' }],
   lists: {
     technical: 'Figma\nPrototyping\nDesign systems\nHTML and CSS',
     softskills: 'User research\nWorkshop facilitation\nCommunication',

@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { cn } from '@/lib/utils'
 import { PALETTE } from '../model/palette'
 import type { Application, Stage } from '../schema'
+import { trackerActions } from '../state/store'
+import { StarRating } from './star-rating'
 
 const hrefOf = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`)
 /** "https://www.acme.com/jobs/1" becomes "acme.com". */
@@ -40,7 +42,7 @@ export function ApplicationCard({ app, stage, onOpen }: Props) {
       }}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}
       className={cn(
-        'cursor-grab border-l-4 text-left outline-none transition hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing',
+        'cursor-grab border-l-4 text-left outline-none transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing',
         PALETTE[stage.color].bar,
       )}
     >
@@ -50,6 +52,7 @@ export function ApplicationCard({ app, stage, onOpen }: Props) {
           <span className="truncate">{app.company || 'Untitled company'}</span>
         </CardTitle>
         {app.role && <CardDescription className="truncate">{app.role}</CardDescription>}
+        <StarRating size="sm" value={app.rating} onChange={(rating) => trackerActions.updateApplication(app.id, { rating })} className="-ml-0.5" />
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-2 empty:hidden">
       {app.notes.trim() && (

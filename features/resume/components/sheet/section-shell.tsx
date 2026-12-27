@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react'
 import type { Column, SectionId } from '../../model/catalog'
-import { sectionName } from '../../model/layout'
+import { columnCount, sectionName } from '../../model/layout'
 import type { SectionTone } from '../../model/theme'
 import { useStudio } from '../../state/studio-context'
 import { Editable } from '../controls/editable'
@@ -48,7 +48,7 @@ export function SectionShell({ id, col, tone, index, count, headingGap = 10, chi
         <span className="grip" draggable title="Drag to move this section" onDragStart={drag.sectionStart(id)} onDragEnd={drag.end}><GripIcon /></span>
         <button aria-label="Move section up" disabled={index <= 0} onClick={() => actions.moveSection(id, -1)}><UpSmall /></button>
         <button aria-label="Move section down" disabled={index >= count - 1} onClick={() => actions.moveSection(id, 1)}><DownSmall /></button>
-        {doc.layout.cols !== 1 && (
+        {columnCount(doc) !== 1 && (
           <button aria-label="Move section to the other column" onClick={() => actions.swapColumn(id)}><SwapSmall /></button>
         )}
         <button aria-label="Hide section" title="Hide section" onClick={() => actions.setHidden(id, true)}><EyeOffSmall /></button>

@@ -1,6 +1,6 @@
 import { isListSection } from '../model/catalog'
 import {
-  bulletChar, contactValues, employmentLabel, hasJobContent, dateRangeText, socialLinks, splitLines, splitSkills, workTypeLabel,
+  bulletChar, contactValues, employmentLabel, hasJobContent, dateRangeText, placeOf, socialLinks, splitLines, splitSkills, workTypeLabel,
 } from '../model/format'
 import { plain } from '../model/richtext'
 import { sectionName, sectionOrder } from '../model/layout'
@@ -49,7 +49,7 @@ export function buildDocx(doc: CvDocument): Blob {
       head(name)
       for (const x of xs) {
         body.push(para(x.role, { b: true, sz: 23, before: 100, after: 0 }))
-        body.push(para([x.company, dateRangeText(s, x), x.location, employmentLabel(x), workTypeLabel(x)].filter(Boolean).join('  |  '), { color: '4B5563', after: 40 }))
+        body.push(para([x.company, dateRangeText(s, x), placeOf(x), employmentLabel(x), workTypeLabel(x)].filter(Boolean).join('  |  '), { color: '4B5563', after: 40 }))
         if ((x.contactName || x.contactInfo)) {
           body.push(para('Contact: ' + [x.contactName, x.contactInfo].filter(Boolean).join(' | '), { color: '4B5563', after: 40 }))
         }

@@ -84,7 +84,7 @@
 .cv-studio .dfield{font:inherit;font-size:12px;line-height:1.5;color:inherit;background:transparent;border:1px solid transparent;border-bottom:1px dashed rgba(130,138,150,.75);border-radius:6px;padding:0 6px;cursor:pointer;white-space:nowrap}
 .cv-studio .dfield.empty{opacity:.55}
 .cv-studio .dfield[aria-expanded="true"],.cv-studio .dfield:focus-visible{outline:none;border:1px solid #FF7A45;box-shadow:0 0 0 1px #FF7A45;opacity:1}
-.cv-studio .dpop{position:absolute;top:calc(100% + 8px);z-index:12;width:240px;background:#fff;color:#14203A;border:1px solid #DCE2EE;border-radius:12px;padding:10px 12px;box-shadow:0 12px 30px rgba(20,32,58,.18);font-family:var(--font-outfit),system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:400;letter-spacing:0;word-spacing:0;text-align:start;text-transform:none;line-height:1.4;cursor:default}
+.cv-studio .dpop{position:fixed;top:0;left:0;z-index:35;width:240px;background:#fff;color:#14203A;border:1px solid #DCE2EE;border-radius:12px;padding:10px 12px;box-shadow:0 12px 30px rgba(20,32,58,.18);font-family:var(--font-outfit),system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:400;letter-spacing:0;word-spacing:0;text-align:start;text-transform:none;line-height:1.4;cursor:default}
 .cv-studio .dpop button:not(.tg){font:inherit;color:inherit;background:transparent;border:0;border-radius:6px;cursor:pointer;padding:0}
 .cv-studio .dpop button:not(.tg):hover:not(:disabled){background:#EEF1F7}
 .cv-studio .dpop button:focus-visible{outline:2px solid #E2571E;outline-offset:1px}
@@ -305,3 +305,6 @@
 .cv-studio .cm-set{border:0;margin:0;padding:0;min-width:0}
 .cv-studio .cm-set legend{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--st-muted);margin-bottom:8px;padding:0}
 .cv-studio .cm-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px 20px;border-top:1px solid var(--st-border);margin-top:8px}
+.cv-studio .dpop .dyearonly{min-height:30px;font-size:13px;font-weight:600;color:#5B6579}
+.cv-studio .dpop .dyearonly[aria-pressed="true"],.cv-studio .dpop .dyearonly[aria-pressed="true"]:hover{background:#14203A;color:#fff}
+.cv-studio .dpop .dyearonly:disabled{opacity:.4;cursor:default}

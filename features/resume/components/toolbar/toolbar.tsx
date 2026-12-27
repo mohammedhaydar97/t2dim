@@ -8,6 +8,7 @@ import { downloadDocx } from '../../export/docx'
 import { downloadBlob, fileBaseName, printSheet } from '../../export/download'
 import { toPlainText, toWhatsAppText } from '../../export/text'
 import { useStudio } from '../../state/studio-context'
+import { useStudioMode } from '../../state/studio-mode'
 import { RichToolbar } from './rich-toolbar'
 
 const COPIED = 'Copied. Paste it into a message.'
@@ -93,6 +94,8 @@ function CopyMenu() {
 /** The app bar across the top of CV Studio. */
 export function Toolbar() {
   const { doc, ui, history, actions } = useStudio()
+  const profile = useStudioMode() === 'profile'
+  const name = profile ? 'My profile' : doc.title || 'Untitled CV'
   const zoom = doc.settings.zoom || 1
   const zoomBy = (d: number) => actions.setSettings({ zoom: Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round((zoom + d) * 100) / 100)) })
 
@@ -102,10 +105,10 @@ export function Toolbar() {
       <button className="np" aria-label="Close menu" onClick={ui.closeBars} style={{ display: ui.bar ? 'block' : 'none', position: 'fixed', inset: 0, background: 'transparent', border: 0, cursor: 'default', zIndex: 40 }} />
       <header className="np st-top">
         <div className="st-top-start">
-          <Link href="/dashboard/resumes" className="st-back"><ArrowLeft size={16} aria-hidden="true" /><span className="st-hide-sm">Resumes</span></Link>
+          <Link href={profile ? '/dashboard/profile' : '/dashboard/resumes'} className="st-back"><ArrowLeft size={16} aria-hidden="true" /><span className="st-hide-sm">{profile ? 'Profile' : 'Resumes'}</span></Link>
           <span className="st-sep" aria-hidden="true" />
           <Logo />
-          <span className="st-title" title={doc.title || 'Untitled CV'}>{doc.title || 'Untitled CV'}</span>
+          <span className="st-title" title={name}>{name}</span>
         </div>
 
         <div className="st-top-mid" role="toolbar" aria-label="Edit and view">

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 // Single source of truth for the CV document: validates backend responses,
-// server-action input and drafts restored from localStorage. Every field has a
+// server-action input and drafts kept in memory. Every field has a
 // default, so older or partial documents still load.
 
 const str = () => z.string().default('')
@@ -22,7 +22,10 @@ export const JobSchema = z.object({
   bullets: str(),
   contactName: str(),
   contactInfo: str(),
+  /** The city. The state is in `state`. */
   location: str(),
+  state: str(),
+  country: str(),
   workType: z.enum(['', 'onsite', 'hybrid', 'remote']).default(''),
   empType: z.enum(['', 'full', 'part', 'contract']).default(''),
   /** Free-text dates from older documents, used when start/end are empty. */
@@ -100,14 +103,10 @@ export const SettingsSchema = z.object({
   dFmt: z.enum(['dmy', 'mdy', 'ymd']).default('dmy'),
   dSep: z.string().default('/'),
   dMonthName: flag(true),
-  dPresent: flag(false),
-  dMonths: flag(false),
   bulletStyle: z.enum(['disc', 'dash', 'star', 'arrow', 'square', 'custom']).default('disc'),
   bulletCustom: str(),
   fsPx: z.number().min(8).max(24).default(13),
-  wsCustom: flag(false),
   wsVal: step(),
-  lsCustom: flag(false),
   lsVal: step(),
   docSize: z.enum(['a4', 'letter']).default('a4'),
   spCustom: flag(false),

@@ -2,8 +2,6 @@ import { SOCIAL_CATALOG } from './catalog'
 import type { CvContent, CvDocument, CvSettings, Education, Job } from '../schema'
 
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
-const AR_PRESENT = 'حتى الآن'
 
 /** Non-empty trimmed lines, with any leading bullet character removed. */
 export const splitLines = (text: string | undefined) =>
@@ -12,10 +10,14 @@ export const splitLines = (text: string | undefined) =>
 export const splitSkills = (text: string | undefined) =>
   String(text || '').split(',').map((x) => x.trim()).filter(Boolean)
 
+/** "Austin, TX, USA": a job's city, state and country, whichever are filled in. */
+export const placeOf = (j: { location: string; state: string; country: string }) =>
+  [j.location, j.state, j.country].map((x) => x.trim()).filter(Boolean).join(', ')
+
 export function formatDate(s: CvSettings, y: number, mo: number, d: number) {
   const pad = (n: number) => String(n).padStart(2, '0')
   const named = s.dMonthName !== false
-  const month = named ? (s.dMonths ? AR_MONTHS : EN_MONTHS)[mo - 1] : pad(mo)
+  const month = named ? EN_MONTHS[mo - 1] : pad(mo)
   const sep = named ? ' ' : (s.dSep ?? '/')
   const day = d ? (named ? String(d) : pad(d)) : ''
   const parts = s.dFmt === 'ymd' ? [y, month, day] : s.dFmt === 'mdy' ? [month, day, y] : [day, month, y]
@@ -37,7 +39,7 @@ export function formatDob(s: CvSettings, iso: string) {
 export function dateRangeText(s: CvSettings, x: Job | Education) {
   const one = (v: string) => (x.hideMonth ? v.slice(0, 4) : formatMonth(s, v))
   const a = one(x.start)
-  const b = x.hideEnd ? '' : x.current ? (s.dPresent ? AR_PRESENT : 'Present') : one(x.end)
+  const b = x.hideEnd ? '' : x.current ? 'Present' : one(x.end)
   if (!a && !b) return x.dates || ''
   return [a, b].filter(Boolean).join(' – ')
 }

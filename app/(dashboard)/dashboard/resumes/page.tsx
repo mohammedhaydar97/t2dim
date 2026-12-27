@@ -1,22 +1,20 @@
 import { Suspense } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { requirePermission } from '@/lib/auth/dal'
-import { resumesApi } from '@/features/resume/api'
-import { ResumeLibrary, type ServerResume } from '@/features/resume/components/resume-library'
-
-/** Resumes on the server. While there is no backend this is empty and the page shows the ones saved in this browser. */
-async function loadServerResumes(): Promise<ServerResume[]> {
-  try {
-    const list = await resumesApi.list()
-    return list.map((r) => ({ id: r.id, title: r.title, name: r.data.content.name, updatedAt: r.updatedAt ? Date.parse(r.updatedAt) : 0 }))
-  } catch {
-    return []
-  }
-}
+import { ResumeLibrary } from '@/features/resume/components/resume-library'
+import { listFolders, listResumes } from '@/features/resume/queries'
 
 async function Library() {
   await requirePermission('resumes:read')
-  return <ResumeLibrary server={await loadServerResumes()} />
+  const [resumes, folders] = await Promise.all([listResumes(), listFolders()])
+  return (
+    <ResumeLibrary
+      resumes={resumes.map((r) => ({ id: r.id, title: r.title, name: r.data.content.name, updatedAt: Date.parse(r.updatedAt), doc: r.data }))}
+      folders={folders}
+      assignments={Object.fromEntries(resumes.filter((r) => r.folderId).map((r) => [r.id, r.folderId as string]))}
+      tags={Object.fromEntries(resumes.filter((r) => r.tags.length).map((r) => [r.id, r.tags]))}
+    />
+  )
 }
 
 export default function ResumesPage() {

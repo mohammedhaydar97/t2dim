@@ -5,11 +5,13 @@ import { readProfile } from '@/features/profile/store'
 import { BULLET_STYLES } from '../../model/catalog'
 import { formatDate } from '../../model/format'
 import { useStudio } from '../../state/studio-context'
+import { useStudioMode } from '../../state/studio-mode'
 import { Group, Segmented, Toggle } from '../controls/inputs'
 
 /** Language direction, dates, bullets and content shortcuts. */
 export function SettingsPanel() {
   const { doc, actions } = useStudio()
+  const profile = useStudioMode() === 'profile'
   const s = doc.settings
   const setCustom = (v: string) => actions.setSettings({ bulletStyle: 'custom', bulletCustom: v.slice(0, 2) })
 
@@ -39,8 +41,6 @@ export function SettingsPanel() {
           </select>
         </label>
         <Toggle on={s.dMonthName !== false} label="Month names" hint="Jan 2024 instead of 01/2024" onToggle={() => actions.toggleSetting('dMonthName')} />
-        <Toggle on={!!s.dMonths} label="Arabic month names" onToggle={() => actions.toggleSetting('dMonths')} />
-        <Toggle on={!!s.dPresent} label={'Arabic for "Present"'} onToggle={() => actions.toggleSetting('dPresent')} />
       </Group>
 
       <Group title="Bullet character">
@@ -61,7 +61,7 @@ export function SettingsPanel() {
 
       <Group title="Content">
         <div className="stack">
-          <button type="button" className="st-btn ghost wide" onClick={() => actions.applyProfile(readProfile())}><UserRound size={16} aria-hidden="true" />Fill in from my profile</button>
+          {!profile && <button type="button" className="st-btn ghost wide" onClick={() => actions.applyProfile(readProfile())}><UserRound size={16} aria-hidden="true" />Fill in from my profile</button>}
           <button type="button" className="st-btn ghost wide" onClick={actions.loadSample}><Sparkles size={16} aria-hidden="true" />Replace with example content</button>
           <button type="button" className="st-btn ghost wide" onClick={() => actions.startBlank(readProfile())}><RotateCcw size={16} aria-hidden="true" />Start from an empty CV</button>
         </div>

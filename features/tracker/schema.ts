@@ -28,6 +28,8 @@ export const ApplicationSchema = z.object({
   /** ISO date (yyyy-mm-dd) the application was sent, or empty. */
   appliedAt: z.string().default(''),
   notes: z.string().default(''),
+  /** 0 (not rated) to 5. Cards are listed best first. */
+  rating: z.number().int().min(0).max(5).default(0),
   /** The resume sent with this application (/studio/:id), and its title as last seen. */
   resumeId: z.string().default(''),
   resumeTitle: z.string().default(''),

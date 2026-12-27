@@ -1,6 +1,6 @@
 import { isListSection } from '../model/catalog'
 import {
-  bulletChar, contactValues, employmentLabel, hasJobContent, dateRangeText, socialLinks, splitLines, splitSkills, workTypeLabel,
+  bulletChar, contactValues, employmentLabel, hasJobContent, dateRangeText, placeOf, socialLinks, splitLines, splitSkills, workTypeLabel,
 } from '../model/format'
 import { plain as stripMarkup } from '../model/richtext'
 import { sectionName, sectionOrder, type HiddenMap } from '../model/layout'
@@ -25,7 +25,7 @@ export function toPlainText(doc: CvDocument) {
       for (const x of xs) {
         out.push('')
         const dates = dateRangeText(s, x)
-        add([x.role, x.company, x.location, employmentLabel(x), workTypeLabel(x)].filter(Boolean).join(', ') + (dates ? ` (${dates})` : ''))
+        add([x.role, x.company, placeOf(x), employmentLabel(x), workTypeLabel(x)].filter(Boolean).join(', ') + (dates ? ` (${dates})` : ''))
         if ((x.contactName || x.contactInfo)) add('Contact: ' + [x.contactName, x.contactInfo].filter(Boolean).join(' | '))
         if (stripMarkup(x.desc).trim()) add(stripMarkup(x.desc).trim())
         const bl = splitLines(stripMarkup(x.bullets))
@@ -80,7 +80,7 @@ export function toWhatsAppText(doc: CvDocument, off: HiddenMap) {
     } else if (id === 'experience' || id === 'volunteering') {
       for (const x of (id === 'experience' ? c.exp : c.vol).filter(hasJobContent)) {
         const g: string[] = [`*${plain(x.role)}*` + (x.company ? ' — ' + x.company : '')]
-        const meta = [dateRangeText(s, x), x.location, employmentLabel(x), workTypeLabel(x)].filter(Boolean).join(' | ')
+        const meta = [dateRangeText(s, x), placeOf(x), employmentLabel(x), workTypeLabel(x)].filter(Boolean).join(' | ')
         if (meta) g.push(`_${meta}_`)
         if (stripMarkup(x.desc).trim()) g.push(stripMarkup(x.desc).trim())
         const bl = splitLines(stripMarkup(x.bullets))

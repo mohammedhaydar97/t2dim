@@ -2,6 +2,7 @@ import {
   ALL_SECTIONS, DEFAULT_PLACE, DEFAULT_SECTION_NAMES, LIST_SECTIONS, isListSection, isSectionId,
   type Column, type SectionId,
 } from './catalog'
+import { supportsTwoColumns } from './catalog'
 import { hasJobContent, socialLinks, splitLines, splitSkills } from './format'
 import { newEducation, newJob } from './defaults'
 import type { CvDocument, CvLayout } from '../schema'
@@ -75,10 +76,13 @@ export function addableSections(doc: CvDocument, off: HiddenMap) {
   return sectionOrder(doc.layout).filter((id) => off[id] && id !== 'social' && !(banner && id === 'profile'))
 }
 
+/** Columns the CV really has: the saved choice, unless the template only has one. */
+export const columnCount = (doc: CvDocument): 1 | 2 => (supportsTwoColumns(doc.settings.tpl) ? doc.layout.cols : 1)
+
 /** Sections that move together with `id` (its column, or everything in one column). */
 export function sectionGroup(doc: CvDocument, off: HiddenMap, id: SectionId) {
   const place = sectionPlacement(doc)
-  const one = doc.layout.cols === 1
+  const one = columnCount(doc) === 1
   return visibleSections(doc, off).filter((x) => one || (place[x] === 'side') === (place[id] === 'side'))
 }
 

@@ -70,11 +70,14 @@ export const SECTION_ICONS: Record<SectionId, string> = {
 }
 
 export const TEMPLATES = [
-  { id: 'banner', label: 'Banner', desc: 'Grey header with photo' },
-  { id: 'sidebar', label: 'Sidebar', desc: 'Dark side column' },
-  { id: 'classic', label: 'Classic', desc: 'Centred name, ruled headings' },
+  { id: 'banner', label: 'Banner', desc: 'Grey header with photo', twoColumns: true },
+  { id: 'sidebar', label: 'Sidebar', desc: 'Dark side column', twoColumns: true },
+  { id: 'classic', label: 'Classic', desc: 'Centred name, ruled headings', twoColumns: false },
 ] as const
 export type TemplateId = (typeof TEMPLATES)[number]['id']
+
+/** Whether a template can lay its sections out in two columns. Classic is always a single column. */
+export const supportsTwoColumns = (tpl: TemplateId) => TEMPLATES.find((t) => t.id === tpl)?.twoColumns ?? true
 
 /** Font families map to CSS variables declared by features/resume/fonts.ts. */
 export const FONT_CATALOG: { name: string; family: string }[] = [
@@ -136,7 +139,7 @@ export const CONTACT_FIELDS = [
   { key: 'email', label: 'Email', type: 'text' },
   { key: 'phone', label: 'Phone', type: 'tel' },
   { key: 'phone2', label: 'Secondary phone', type: 'tel' },
-  { key: 'country', label: 'Country', type: 'text' },
+  { key: 'country', label: 'State', type: 'text' },
   { key: 'city', label: 'City', type: 'text' },
   { key: 'address', label: 'Address', type: 'text' },
   { key: 'dob', label: 'Date of birth', type: 'date' },

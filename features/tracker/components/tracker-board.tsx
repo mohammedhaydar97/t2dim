@@ -27,7 +27,11 @@ export function TrackerBoard({ resumes, resumesUnavailable }: { resumes: ResumeO
   const q = query.trim().toLowerCase()
   const apps = state && pipeline ? state.applications.filter((a) => a.pipelineId === pipeline.id) : []
   const matches = (a: (typeof apps)[number]) => !q || [a.company, a.role, a.location, a.notes].some((t) => t.toLowerCase().includes(q))
-  const columns = (pipeline?.stages ?? []).map((stage) => ({ stage, cards: apps.filter((a) => a.stageId === stage.id && matches(a)) }))
+  // Best rated first. The sort is stable, so cards with the same rating keep the order they were dragged into.
+  const columns = (pipeline?.stages ?? []).map((stage) => ({
+    stage,
+    cards: apps.filter((a) => a.stageId === stage.id && matches(a)).sort((a, b) => b.rating - a.rating),
+  }))
 
   // Every card sits in a numbered slot of its stage, plus one empty slot at the end so a card can go to an empty stage.
   // Dragging a card onto another swaps them. Dragging is off while a search hides some cards.

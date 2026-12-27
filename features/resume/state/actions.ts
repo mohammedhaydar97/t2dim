@@ -3,7 +3,7 @@ import { isBlankEntry } from '../model/entries'
 import type { Profile } from '@/features/profile/schema'
 import { newEducation, newJob, withBlankContent, withSampleContent } from '../model/defaults'
 import { withProfile } from '../model/profile'
-import { hiddenSections, sectionGroup, sectionOrder, sectionPlacement, seedSection } from '../model/layout'
+import { columnCount, hiddenSections, sectionGroup, sectionOrder, sectionPlacement, seedSection } from '../model/layout'
 import { formatPhone, parsePhone } from '../model/phone'
 import type { CvContent, CvDocument, CvLayout, CvSettings, Education, Job } from '../schema'
 import type { Commit } from './use-cv-history'
@@ -129,7 +129,7 @@ export function createStudioActions(commit: Commit, getDoc: () => CvDocument) {
         if (i >= 0 && after) i++
         if (i >= 0) o.splice(i, 0, id)
         else o.push(id)
-        const place = next.layout.cols === 1 ? next.layout.place : { ...sectionPlacement(next), [id]: target }
+        const place = columnCount(next) === 1 ? next.layout.place : { ...sectionPlacement(next), [id]: target }
         return { ...next, layout: { ...next.layout, order: o, place } }
       }),
 

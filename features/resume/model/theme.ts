@@ -1,6 +1,6 @@
 import { ARABIC_FALLBACK, FONT_CATALOG, type Column, type SectionId, type TemplateId } from './catalog'
 import { listStyleCss, todayText } from './format'
-import { sectionPlacement, visibleSections, type HiddenMap } from './layout'
+import { columnCount, sectionPlacement, visibleSections, type HiddenMap } from './layout'
 import type { CvDocument } from '../schema'
 
 const INK = '#2b2f36'
@@ -84,8 +84,8 @@ export function buildTheme(doc: CvDocument, off: HiddenMap) {
     entGap: (s.spCustom ? 6 + Math.round((spI * 8) / 3) : 14) + 'px',
     lstyle: listStyleCss(s),
     fs: fsPx + 'px',
-    ws: (s.wsCustom ? (clampStep(s.wsVal) - 3) * 1.5 : 0) + 'px',
-    ls: (s.lsCustom ? (clampStep(s.lsVal) - 3) * 0.3 : 0) + 'px',
+    ws: ((clampStep(s.wsVal) - 3) * 1.5) + 'px',
+    ls: ((clampStep(s.lsVal) - 3) * 0.3) + 'px',
     showTitle: s.hTitle !== false,
     labels: s.labels !== false,
     sumInHead: banner && !off.profile,
@@ -130,7 +130,7 @@ export function buildColumns(doc: CvDocument, theme: SheetTheme, off: HiddenMap)
   const place = sectionPlacement(doc)
   let cols: ColumnView[]
 
-  if (doc.layout.cols === 1) {
+  if (columnCount(doc) === 1) {
     cols = [{ col: 'main', side: false, flex: '1 1 auto', bg: '#ffffff', color: '#1d2430', pad: '20px 40px 36px', ids: shown }]
   } else {
     const g = Math.max(16, Math.min(120, Number(doc.layout.gap) || 72))

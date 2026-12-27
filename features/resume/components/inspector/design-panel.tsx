@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 import { FONT_CATALOG, TEMPLATES } from '../../model/catalog'
 import { TEMPLATE_TOKENS } from '../../model/theme'
 import { useStudio } from '../../state/studio-context'
-import { AutoSlider, Group, Slider } from '../controls/inputs'
+import { Group, Slider, stepWord } from '../controls/inputs'
 import { TemplateArt } from './template-art'
 
 const clampFs = (v: number) => Math.max(8, Math.min(24, Math.round(v * 2) / 2))
@@ -51,8 +51,8 @@ export function DesignPanel() {
           label="Size" value={parseFloat(theme.fs)} min={8} max={24} step={0.5} format={(v) => `${v} px`}
           onChange={(v) => actions.setSettings({ fsPx: clampFs(v) }, 'fsPx')}
         />
-        <AutoSlider label="Word spacing" on={s.wsCustom} value={s.wsVal} onToggle={() => actions.toggleSetting('wsCustom')} onChange={(v) => actions.setSettings({ wsVal: v }, 'wsVal')} />
-        <AutoSlider label="Letter spacing" on={s.lsCustom} value={s.lsVal} onToggle={() => actions.toggleSetting('lsCustom')} onChange={(v) => actions.setSettings({ lsVal: v }, 'lsVal')} />
+        <Slider label="Word spacing" value={s.wsVal} min={0} max={6} format={stepWord} onChange={(v) => actions.setSettings({ wsVal: v }, 'wsVal')} />
+        <Slider label="Letter spacing" value={s.lsVal} min={0} max={6} format={stepWord} onChange={(v) => actions.setSettings({ lsVal: v }, 'lsVal')} />
       </Group>
     </>
   )

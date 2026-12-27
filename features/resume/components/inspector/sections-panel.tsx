@@ -1,8 +1,8 @@
 'use client'
 
 import { ArrowLeftRight, ChevronDown, ChevronUp, EyeOff, GripVertical, Plus } from 'lucide-react'
-import type { Column, SectionId } from '../../model/catalog'
-import { addableSections, sectionGroup, sectionName, sectionPlacement, visibleSections } from '../../model/layout'
+import { supportsTwoColumns, type Column, type SectionId } from '../../model/catalog'
+import { addableSections, columnCount, sectionGroup, sectionName, sectionPlacement, visibleSections } from '../../model/layout'
 import type { CvLayout } from '../../schema'
 import { useStudio } from '../../state/studio-context'
 import { Group, Segmented, Slider } from '../controls/inputs'
@@ -44,7 +44,8 @@ function SectionRow({ id, col }: { id: SectionId; col: Column }) {
 /** Which sections are on the CV, in what order and column. */
 export function SectionsPanel() {
   const { doc, off, theme, actions, drag } = useStudio()
-  const one = doc.layout.cols === 1
+  const one = columnCount(doc) === 1
+  const fixedOne = !supportsTwoColumns(doc.settings.tpl)
   const shown = visibleSections(doc, off)
   const place = sectionPlacement(doc)
   const side = shown.filter((id) => place[id] === 'side')
@@ -57,11 +58,15 @@ export function SectionsPanel() {
   return (
     <>
       <Group title="Columns">
-        <Segmented
-          label="Number of columns" value={one ? '1' : '2'}
-          options={[{ id: '1', label: 'One column' }, { id: '2', label: 'Two columns' }]}
-          onChange={(v) => actions.setLayout({ cols: v === '1' ? 1 : 2 })}
-        />
+        {fixedOne ? (
+          <p className="ig-hint">The Classic template is always one column. Pick Banner or Sidebar in Design for two.</p>
+        ) : (
+          <Segmented
+            label="Number of columns" value={one ? '1' : '2'}
+            options={[{ id: '1', label: 'One column' }, { id: '2', label: 'Two columns' }]}
+            onChange={(v) => actions.setLayout({ cols: v === '1' ? 1 : 2 })}
+          />
+        )}
         {!one && (
           <Slider label="Space between columns" value={gap} min={GAP_MIN} max={GAP_MAX} step={4} format={(v) => `${v} px`} onChange={(v) => actions.setLayout({ gap: v }, 'gap')} />
         )}

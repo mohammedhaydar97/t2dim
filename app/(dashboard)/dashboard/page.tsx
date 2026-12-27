@@ -1,20 +1,14 @@
-import { TrackerBoard } from '@/features/tracker/components/tracker-board'
-import { resumesApi } from '@/features/resume/api'
-import type { ResumeOption } from '@/features/tracker/schema'
+import { Overview } from '@/features/tracker/components/overview/overview'
 import { verifySession } from '@/lib/auth/dal'
 
-/** Resumes an application can link to. If the backend is down the tracker still works, just without the list. */
-async function loadResumes(): Promise<{ resumes: ResumeOption[]; failed: boolean }> {
-  try {
-    const list = await resumesApi.list()
-    return { resumes: list.map((r) => ({ id: r.id, title: r.title || r.data.content.name || 'Untitled CV' })), failed: false }
-  } catch {
-    return { resumes: [], failed: true }
-  }
-}
+export const metadata = { title: 'Dashboard · t2dim' }
 
-export default async function ApplicationsPage() {
+export default async function DashboardPage() {
   await verifySession()
-  const { resumes, failed } = await loadResumes()
-  return <TrackerBoard resumes={resumes} resumesUnavailable={failed} />
+  return (
+    <div className="grid gap-4">
+      <h1 className="text-2xl font-semibold">Dashboard</h1>
+      <Overview />
+    </div>
+  )
 }

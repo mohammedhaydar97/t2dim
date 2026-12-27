@@ -1,42 +1,34 @@
-import { useSyncExternalStore } from 'react'
-import { EMPTY_PROFILE, ProfileSchema, type Profile } from './schema'
+import { createMemoryStore } from '@/lib/memory-store'
+import { saveProfile as saveProfileAction } from './actions'
+import { emptyProfile, type Profile } from './schema'
 
-// Saved in the browser for now. To keep it on the account, replace load() and
-// persist() below with calls to the backend; nothing else needs to change.
-const KEY = 'jobhunting:profile:v1'
+// The profile is loaded from Neon by <ProfileHydrator> and kept here, so every screen reads it at once.
+// Edits show straight away and are saved to Neon a moment after editing stops.
 
-let state: Profile | null = null
-const listeners = new Set<() => void>()
+const store = createMemoryStore<Profile>(emptyProfile)
+let owner: string | null = null
 
-function load(): Profile {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const p = ProfileSchema.safeParse(JSON.parse(raw))
-      if (p.success) return p.data
-    }
-  } catch { /* unreadable: start empty */ }
-  return EMPTY_PROFILE
-}
-const persist = (p: Profile) => { try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* storage full */ } }
-const emit = () => listeners.forEach((l) => l())
-
-function subscribe(l: () => void) {
-  listeners.add(l)
-  const onStorage = (e: StorageEvent) => { if (e.key === KEY) { state = load(); emit() } }
-  window.addEventListener('storage', onStorage)
-  return () => { listeners.delete(l); window.removeEventListener('storage', onStorage) }
-}
-const getSnapshot = () => (state ??= load())
-
-/** The saved profile. null on the server and while hydrating. */
-export const useProfile = () => useSyncExternalStore(subscribe, getSnapshot, () => null)
+/** The profile. null on the server and while hydrating. */
+export const useProfile = store.use
 
 /** A one-off read for non-React code (browser only). */
-export const readProfile = (): Profile => getSnapshot()
+export const readProfile = store.get
 
-export const saveProfile = (patch: Partial<Profile>) => {
-  state = { ...getSnapshot(), ...patch }
-  persist(state)
-  emit()
+/**
+ * Puts the saved profile in place the first time it is seen for this user. Later visits keep what is in memory:
+ * it is the same data plus any edit still waiting to be saved.
+ */
+export function seedProfile(userId: string, profile: Profile) {
+  if (owner === userId) return
+  owner = userId
+  store.update(() => profile)
+}
+
+let timer: ReturnType<typeof setTimeout> | null = null
+
+/** Replaces the profile (the studio sends the whole document) and saves it shortly after. */
+export function setProfile(doc: Profile) {
+  store.update(() => doc)
+  if (timer) clearTimeout(timer)
+  timer = setTimeout(() => { timer = null; void saveProfileAction(store.get()).catch(() => undefined) }, 800)
 }

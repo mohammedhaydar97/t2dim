@@ -10,7 +10,7 @@ export async function proxy(req: NextRequest) {
   if ((pathname.startsWith('/dashboard') || pathname.startsWith('/studio')) && !session) {
     return NextResponse.redirect(new URL('/login', req.nextUrl))
   }
-  if (pathname === '/login' && session) {
+  if ((pathname === '/login' || pathname === '/sign-up') && session) {
     return NextResponse.redirect(new URL('/dashboard', req.nextUrl))
   }
   return NextResponse.next()
