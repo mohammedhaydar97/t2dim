@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useRef, type CSSProperties, type KeyboardEvent } from 'react'
-import { normalize, plain, safeHref, serialize } from '../../model/richtext'
+import { normalize, plain, safeHref, serialize, splitAlign, unwrap, withAlign } from '../../model/richtext'
 
 type Tag = 'h1' | 'h2' | 'div' | 'p' | 'span' | 'strong' | 'li'
 
@@ -45,6 +45,8 @@ type Props = {
   multiline?: boolean
   /** Allows bold, italic, underline, sub/superscript and links on selected text. */
   rich?: boolean
+  /** The text can be formatted but not typed over (it is edited somewhere else). */
+  locked?: boolean
   /** Shown while the field is empty. */
   placeholder?: string
   onKeyDown?: (e: KeyboardEvent<HTMLElement>) => void
@@ -58,7 +60,7 @@ type Props = {
  * React never owns its text: it is synced from `value` whenever the element
  * is not being edited, so typing is never interrupted and undo still works.
  */
-export function Editable({ as = 'div', value, onCommit, multiline, rich, placeholder, onKeyDown, style, className, ...rest }: Props) {
+export function Editable({ as = 'div', value, onCommit, multiline, rich, locked, placeholder, onKeyDown, style, className, ...rest }: Props) {
   const ref = useRef<HTMLElement>(null)
   const latest = useRef(value)
 
@@ -72,17 +74,45 @@ export function Editable({ as = 'div', value, onCommit, multiline, rich, placeho
     if (rich) {
       if (applied.current === latest.current) return
       const want = normalize(latest.current)
-      if (serialize(el) !== want) el.innerHTML = want
+      const { align, body } = splitAlign(want)
+      if (serialize(el) !== body) el.innerHTML = body
+      if (align) el.dataset.align = align
+      else delete el.dataset.align
       applied.current = latest.current
     } else if (el.textContent !== latest.current) {
       el.textContent = latest.current
     }
     refreshPlaceholder(el, placeholder)
   }
+  /** Typed text that has not been committed yet. */
+  const dirty = useRef(false)
+  const commit = (el: HTMLElement) => {
+    dirty.current = false
+    const t = rich ? serialize(el) : rawText(el)
+    const cleaned = multiline ? multiLine(t) : oneLine(t)
+    const empty = rich && !plain(cleaned).replace(/\u200b/g, '').trim() && !cleaned.includes('\u200b')
+    onCommit(empty ? '' : rich ? withAlign(cleaned, el.dataset.align || '', as !== 'p') : cleaned)
+  }
+  const latestCommit = useRef(commit)
   useLayoutEffect(() => {
     latest.current = value
+    latestCommit.current = commit
     sync()
   })
+  // The browser's Back button closes the studio while the field still has focus, and React sends no blur event then.
+  useLayoutEffect(() => {
+    const el = ref.current
+    return () => { if (el && dirty.current) latestCommit.current(el) }
+  }, [])
+
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || !locked) return
+    // Formatting (bold, link ...) is allowed, anything that changes the words is not.
+    const block = (e: Event) => { if (!(e as InputEvent).inputType.startsWith('format')) e.preventDefault() }
+    el.addEventListener('beforeinput', block)
+    return () => el.removeEventListener('beforeinput', block)
+  }, [locked])
 
   const Tag = as as 'div'
   return (
@@ -96,12 +126,14 @@ export function Editable({ as = 'div', value, onCommit, multiline, rich, placeho
       suppressContentEditableWarning
       spellCheck={false}
       style={rich ? { whiteSpace: 'pre-line', ...style } : style}
-      onInput={(e) => refreshPlaceholder(e.currentTarget, placeholder)}
+      onInput={(e) => { dirty.current = true; refreshPlaceholder(e.currentTarget, placeholder) }}
       onKeyDown={onKeyDown ?? (multiline ? undefined : blurOnEnter)}
       onPaste={rich ? (e) => {
         // Paste text only, so nothing arrives with its own fonts and colours.
         e.preventDefault()
-        document.execCommand('insertText', false, e.clipboardData.getData('text/plain'))
+        const text = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n')
+        // In a paragraph the line breaks of the PDF or email it was copied from are dropped.
+        document.execCommand('insertText', false, as === 'p' ? unwrap(text) : text)
       } : undefined}
       onClick={rich ? (e) => {
         // A link opens from Ctrl+click while editing, and from a plain click in the preview.
@@ -112,9 +144,7 @@ export function Editable({ as = 'div', value, onCommit, multiline, rich, placeho
         }
       } : undefined}
       onBlur={(e) => {
-        const t = rich ? serialize(e.currentTarget) : rawText(e.currentTarget)
-        const cleaned = multiline ? multiLine(t) : oneLine(t)
-        onCommit(rich && !plain(cleaned).replace(/\u200b/g, '').trim() && !cleaned.includes('\u200b') ? '' : cleaned)
+        commit(e.currentTarget)
         // If the commit changed nothing, put the normalised text back.
         requestAnimationFrame(sync)
       }}

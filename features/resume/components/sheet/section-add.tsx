@@ -13,7 +13,7 @@ export function SectionAdd({ onClick, blocked, children }: Props) {
   const slot = use(SectionSlot)
   const button = (
     <button className="np addb secadd" aria-disabled={blocked} title={blocked ? FILL_FIRST : undefined} onClick={onClick}>
-      {children}
+      <span>{children}</span>
     </button>
   )
   // Until the heading has mounted, keep the button in place so it is never missing.

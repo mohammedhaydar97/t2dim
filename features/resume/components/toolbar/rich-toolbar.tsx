@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { safeHref } from '../../model/richtext'
 
-type State = { show: boolean; top: number; sel: boolean; b: boolean; i: boolean; u: boolean; sub: boolean; sup: boolean; link: string }
-const IDLE: State = { show: false, top: 80, sel: false, b: false, i: false, u: false, sub: false, sup: false, link: '' }
+type State = { show: boolean; top: number; sel: boolean; b: boolean; i: boolean; u: boolean; sub: boolean; sup: boolean; link: string; align: string }
+const IDLE: State = { show: false, top: 80, sel: false, b: false, i: false, u: false, sub: false, sup: false, link: '', align: '' }
 
 const activeField = () => (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-rich]') ?? null
 
@@ -59,6 +59,7 @@ export function RichToolbar() {
         sel: !!sel && !sel.isCollapsed && field.contains(sel.anchorNode),
         b: q('bold'), i: q('italic'), u: q('underline'), sub: q('subscript'), sup: q('superscript'),
         link: linkAtSelection(field)?.getAttribute('href') || '',
+        align: field.dataset.align || '',
       })
     }
     document.addEventListener('selectionchange', read)
@@ -94,6 +95,17 @@ export function RichToolbar() {
     const field = activeField()
     field?.dispatchEvent(new Event('input', { bubbles: true }))
     setSt((s) => ({ ...s }))
+  }
+
+  /** Aligns the whole field being edited. Pressing the same button again goes back to the template's own. */
+  const align = (to: string) => {
+    const field = activeField()
+    if (!field) return
+    const next = field.dataset.align === to ? '' : to
+    if (next) field.dataset.align = next
+    else delete field.dataset.align
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    setSt((s) => ({ ...s, align: next }))
   }
 
   const startLink = () => {
@@ -149,6 +161,10 @@ export function RichToolbar() {
           <RtBtn label="Underline (Ctrl+U)" on={st.u} disabled={!st.sel} onClick={() => run('underline')}><Ico d="M6 4v7a6 6 0 0012 0V4M4 21h16" /></RtBtn>
           <RtBtn label="Subscript" on={st.sub} disabled={!st.sel} onClick={() => run('subscript')}><Ico d="M4 5l8 9M12 5l-8 9M19 20h-4c0-2 4-2.5 4-4.5a2 2 0 00-4 0" /></RtBtn>
           <RtBtn label="Superscript" on={st.sup} disabled={!st.sel} onClick={() => run('superscript')}><Ico d="M4 8l8 9M12 8l-8 9M19 9h-4c0-2 4-2.5 4-4.5a2 2 0 00-4 0" /></RtBtn>
+          <span className="rtdiv" />
+          <RtBtn label="Align left" on={st.align === 'left'} disabled={false} onClick={() => align('left')}><Ico d="M4 6h16M4 12h10M4 18h13" /></RtBtn>
+          <RtBtn label="Align center" on={st.align === 'center'} disabled={false} onClick={() => align('center')}><Ico d="M4 6h16M7 12h10M5.5 18h13" /></RtBtn>
+          <RtBtn label="Align right" on={st.align === 'right'} disabled={false} onClick={() => align('right')}><Ico d="M4 6h16M10 12h10M7 18h13" /></RtBtn>
           <span className="rtdiv" />
           <RtBtn label={st.link ? 'Remove link' : 'Add link'} on={!!st.link} disabled={!st.sel && !st.link} onClick={startLink}>
             <Ico><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1" /></Ico>

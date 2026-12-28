@@ -38,11 +38,11 @@ export function toPlainText(doc: CvDocument) {
       head(id)
       xs.forEach((x) => add([x.degree, x.school].filter(Boolean).join(', ') + (dateRangeText(s, x) ? ` (${dateRangeText(s, x)})` : '') + (x.gpa ? `, GPA: ${x.gpa}` : '')))
     } else if (id === 'skills') {
-      const k = splitSkills(c.skills)
+      const k = splitSkills(stripMarkup(c.skills))
       if (!k.length) continue
       head(id); add(k.join(', '))
     } else if (id === 'languages') {
-      const l = splitLines(c.langs)
+      const l = splitLines(stripMarkup(c.langs))
       if (!l.length) continue
       head(id); l.forEach((q) => add(q))
     } else if (id === 'social') {
@@ -93,10 +93,10 @@ export function toWhatsAppText(doc: CvDocument, off: HiddenMap) {
       c.edu.filter((x) => x.degree || x.school).forEach((x) =>
         body.push(`*${plain(x.degree)}*` + (x.school ? ' — ' + x.school : '') + (dateRangeText(s, x) ? `\n_${dateRangeText(s, x)}_` : '') + (x.gpa ? `\nGPA: ${x.gpa}` : '')))
     } else if (id === 'skills') {
-      const k = splitSkills(c.skills)
+      const k = splitSkills(stripMarkup(c.skills))
       if (k.length) body.push(k.join(' · '))
     } else if (id === 'languages') {
-      const l = splitLines(c.langs)
+      const l = splitLines(stripMarkup(c.langs))
       if (l.length) body.push(l.map((q) => `${bullet} ${q}`).join('\n'))
     } else if (id === 'social') {
       const so = socialLinks(c)

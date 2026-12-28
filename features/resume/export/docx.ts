@@ -68,11 +68,11 @@ export function buildDocx(doc: CvDocument): Blob {
         if (x.gpa) body.push(para('GPA: ' + x.gpa, { color: '4B5563', after: 40 }))
       }
     } else if (id === 'skills') {
-      const k = splitSkills(c.skills)
+      const k = splitSkills(plain(c.skills))
       if (!k.length) continue
       head(name); body.push(para(k.join(', ')))
     } else if (id === 'languages') {
-      const l = splitLines(c.langs)
+      const l = splitLines(plain(c.langs))
       if (!l.length) continue
       head(name); l.forEach((x) => body.push(para(x, { after: 20 })))
     } else if (id === 'social') {

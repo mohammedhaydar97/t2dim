@@ -4,8 +4,8 @@ import { isBlankEntry } from '../../../model/entries'
 import { dateRangeText } from '../../../model/format'
 import type { Education } from '../../../schema'
 import { useStudio } from '../../../state/studio-context'
-import { Editable } from '../../controls/editable'
 import { DateRange } from '../date-range'
+import { Field } from '../../controls/field'
 import { SectionAdd } from '../section-add'
 import { EntryShell } from '../entry-shell'
 import type { SectionBodyProps } from './types'
@@ -24,18 +24,18 @@ export function EducationSection({ tone }: SectionBodyProps) {
             {theme.classic ? (
               <>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '2px 12px' }}>
-                  <Editable as="strong" value={e.school} placeholder="School" onCommit={(school) => set({ school })} style={{ fontWeight: 700 }} />
+                  <Field fmtKey={`${e.id}.school`} as="strong" value={e.school} placeholder="School" onCommit={(school) => set({ school })} style={{ fontWeight: 700 }} />
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px 10px' }}>
                     <DateRange value={e} onChange={set} />
                     <span className="po">{dateRangeText(doc.settings, e)}</span>
                   </div>
                 </div>
-                <Editable as="span" value={e.degree} placeholder="Degree, major" onCommit={(degree) => set({ degree })} style={{ fontStyle: 'italic' }} />
+                <Field fmtKey={`${e.id}.degree`} as="span" value={e.degree} placeholder="Degree, major" onCommit={(degree) => set({ degree })} style={{ fontStyle: 'italic' }} />
               </>
             ) : (
               <>
-                <Editable as="strong" value={e.degree} placeholder="Degree or course" onCommit={(degree) => set({ degree })} style={{ fontSize: 14, color: theme.roleColor }} />
-                <Editable value={e.school} placeholder="School" onCommit={(school) => set({ school })} style={{ color: tone.sub, fontWeight: theme.orgW, fontSize: theme.orgSize }} />
+                <Field fmtKey={`${e.id}.degree`} as="strong" value={e.degree} placeholder="Degree or course" onCommit={(degree) => set({ degree })} style={{ fontSize: 14, color: theme.roleColor }} />
+                <Field fmtKey={`${e.id}.school`} value={e.school} placeholder="School" onCommit={(school) => set({ school })} style={{ color: tone.sub, fontWeight: theme.orgW, fontSize: theme.orgSize }} />
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px', fontSize: 12, color: tone.muted }}>
                   <DateRange value={e} onChange={set} />
                   <span className="po">{dateRangeText(doc.settings, e)}</span>
@@ -44,9 +44,9 @@ export function EducationSection({ tone }: SectionBodyProps) {
             )}
             {/* An empty GPA row only shows while the entry is being edited. */}
             <div className={e.gpa ? 'np' : 'np optc'}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: tone.muted }}>
+              <div className="row" style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: tone.muted }}>
                 <span>GPA</span>
-                <Editable as="span" value={e.gpa} placeholder="e.g. 3.8 / 4.0" onCommit={(gpa) => set({ gpa })} />
+                <Field fmtKey={`${e.id}.gpa`} as="span" value={e.gpa} placeholder="e.g. 3.8 / 4.0" onCommit={(gpa) => set({ gpa })} />
               </div>
             </div>
             {e.gpa && <div className="po" style={{ fontSize: 12, color: tone.muted }}>GPA: {e.gpa}</div>}

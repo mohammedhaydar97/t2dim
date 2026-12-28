@@ -1,6 +1,7 @@
 'use server'
 
 import { and, eq } from 'drizzle-orm'
+import { revalidatePath } from 'next/cache'
 import { db } from '@/db/client'
 import { resumes } from '@/db/schema'
 import { requirePermission } from '@/lib/auth/dal'
@@ -8,6 +9,9 @@ import { moveResume } from './folders/actions'
 import { CvDocumentSchema, ResumeInputSchema } from './schema'
 
 export type SaveResult = { ok: true; id: string; updatedAt: string } | { ok: false; error: string }
+
+/** Makes the browser fetch the Resumes page again instead of showing the copy it kept. */
+const refreshLibrary = () => revalidatePath('/dashboard/resumes')
 
 // Server actions are public endpoints: always re-check permission, validate, and filter by the user.
 
@@ -23,10 +27,12 @@ export async function saveResume(id: string | null, raw: unknown): Promise<SaveR
     if (id) {
       const [row] = await db.update(resumes).set({ title, data, updatedAt: now })
         .where(and(eq(resumes.id, id), eq(resumes.userId, userId))).returning({ id: resumes.id })
+      if (row) refreshLibrary()
       return row ? { ok: true, id, updatedAt: now.toISOString() } : { ok: false, error: 'Resume not found.' }
     }
     const newId = crypto.randomUUID()
     await db.insert(resumes).values({ id: newId, userId, title, data, createdAt: now, updatedAt: now })
+    refreshLibrary()
     return { ok: true, id: newId, updatedAt: now.toISOString() }
   } catch {
     return { ok: false, error: 'Could not save to the database.' }
@@ -51,6 +57,7 @@ export async function renameResume(id: string, title: string): Promise<{ ok: boo
   if (!row || !doc.success) return { ok: false }
   await db.update(resumes).set({ title: name, data: { ...doc.data, title: name }, updatedAt: new Date() })
     .where(and(eq(resumes.id, id), eq(resumes.userId, userId)))
+  refreshLibrary()
   return { ok: true }
 }
 
@@ -64,11 +71,13 @@ export async function duplicateResume(id: string): Promise<SaveResult> {
   const newId = crypto.randomUUID()
   const now = new Date()
   await db.insert(resumes).values({ id: newId, userId, title, data: { ...doc.data, title }, folderId: row.folderId, createdAt: now, updatedAt: now })
+  refreshLibrary()
   return { ok: true, id: newId, updatedAt: now.toISOString() }
 }
 
 export async function deleteResume(id: string): Promise<{ ok: boolean }> {
   const { userId } = await requirePermission('resumes:write')
   const gone = await db.delete(resumes).where(and(eq(resumes.id, id), eq(resumes.userId, userId))).returning({ id: resumes.id })
+  refreshLibrary()
   return { ok: gone.length > 0 }
 }

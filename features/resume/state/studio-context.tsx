@@ -6,8 +6,8 @@ import { hiddenSections, type HiddenMap } from '../model/layout'
 import { buildColumns, buildTheme, type ColumnView, type SheetTheme } from '../model/theme'
 import type { CvDocument } from '../schema'
 import { createStudioActions, type StudioActions } from './actions'
+import { useLiveDocs } from './live-docs'
 import { useCvHistory } from './use-cv-history'
-import { useDrag, type DragApi } from './use-drag'
 
 export type Bar = '' | 'download' | 'copy'
 export type ModalTab = '' | 'main' | 'social'
@@ -40,7 +40,6 @@ type StudioValue = {
   columns: ColumnView[]
   actions: StudioActions
   history: { undo: () => void; redo: () => void; canUndo: boolean; canRedo: boolean }
-  drag: DragApi
   ui: StudioUi
 }
 
@@ -52,10 +51,12 @@ export function useStudio() {
   return v
 }
 
-export function StudioProvider({ initial, children }: { initial: CvDocument; children: (doc: CvDocument) => ReactNode }) {
-  const { doc, commit, undo, redo, getDoc, canUndo, canRedo } = useCvHistory(initial)
+export function StudioProvider({ resumeId, initial, onChange, children }: { resumeId: string | null; initial: CvDocument; onChange: (doc: CvDocument) => void; children: (doc: CvDocument) => ReactNode }) {
+  const { doc: edited, commit, undo, redo, getDoc, canUndo, canRedo } = useCvHistory(initial, onChange)
+  // The Resumes page can rename this CV while the studio is kept in the background: show the new name.
+  const title = (useLiveDocs() ?? {})[resumeId ?? '']?.doc.title || edited.title
+  const doc = useMemo(() => (title === edited.title ? edited : { ...edited, title }), [edited, title])
   const actions = useMemo(() => createStudioActions(commit, getDoc), [commit, getDoc])
-  const drag = useDrag(actions)
 
   const [bar, setBar] = useState<Bar>('')
   const [preview, setPreview] = useState(false)
@@ -85,7 +86,7 @@ export function StudioProvider({ initial, children }: { initial: CvDocument; chi
   const columns = useMemo(() => buildColumns(doc, theme, off), [doc, theme, off])
 
   const value: StudioValue = {
-    doc, off, theme, columns, actions, drag,
+    doc, off, theme, columns, actions,
     history: { undo, redo, canUndo, canRedo },
     ui: {
       bar,

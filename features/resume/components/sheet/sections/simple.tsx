@@ -2,8 +2,10 @@
 
 import { isListSection } from '../../../model/catalog'
 import { socialLinks, splitLines, splitSkills } from '../../../model/format'
+import { bare, escapeText } from '../../../model/richtext'
 import { useStudio } from '../../../state/studio-context'
 import { Editable, oneLine } from '../../controls/editable'
+import { Field } from '../../controls/field'
 import { SectionAdd } from '../section-add'
 import type { SectionBodyProps } from './types'
 import { NEW_ITEM, hasUnfilledItem } from '../../../model/entries'
@@ -22,10 +24,15 @@ export function ProfileSection() {
   return (
     <Editable
       as="p" multiline rich value={doc.content.summary} placeholder="Write a short summary about yourself"
-      onCommit={(summary) => actions.setContent({ summary })} style={{ margin: 0, whiteSpace: 'pre-line' }}
+      onCommit={(summary) => actions.setContent({ summary })}
+      // Every full line reaches the right edge, whatever the font, size or spacing.
+      style={{ margin: 0, whiteSpace: 'pre-line', textAlign: 'justify' }}
     />
   )
 }
+
+/** Several comma-separated items typed at once become separate ones; a single item keeps its formatting. */
+const byComma = (markup: string) => (bare(markup).includes(',') ? bare(markup).split(',').map(escapeText) : [markup])
 
 /** One list item with a delete icon that shows on hover or focus (never printed). */
 function Item({ onDelete, onLink, children }: { onDelete: () => void; onLink?: boolean; children: React.ReactNode }) {
@@ -68,14 +75,14 @@ export function SkillsSection() {
   }
   return (
     <>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 18px' }}>
+      <div className="row" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 18px' }}>
         {chips.map((t, i) => (
           <Item key={i} onDelete={() => actions.setContent({ skills: chips.filter((_, j) => j !== i).join(', ') })}>
             <Editable
-              as="span" value={t}
+              as="span" rich value={t}
               onCommit={(text) => {
                 const a = chips.slice()
-                a.splice(i, 1, ...oneLine(text).split(',').map((p) => p.trim()).filter(Boolean))
+                a.splice(i, 1, ...byComma(oneLine(text)).map((p) => p.trim()).filter(Boolean))
                 actions.setContent({ skills: a.join(', ') })
               }}
             />
@@ -100,7 +107,7 @@ export function LanguagesSection() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         {items.map((t, i) => (
           <Item key={i} onDelete={() => actions.setContent({ langs: items.filter((_, j) => j !== i).join('\n') })}>
-            <Editable value={t} multiline onKeyDown={blurEnter} onCommit={(text) => actions.setContent({ langs: spliceLines(items, i, text) })} />
+            <Editable value={t} multiline rich onKeyDown={blurEnter} onCommit={(text) => actions.setContent({ langs: spliceLines(items, i, text) })} />
           </Item>
         ))}
       </div>
@@ -121,13 +128,13 @@ export function InlineListSection({ id }: SectionBodyProps) {
   }
   return (
     <>
-      <div className={items.length ? undefined : 'no-items'} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 18px' }}>
+      <div className={items.length ? 'row' : 'row no-items'} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 18px' }}>
         {items.map((t, i) => (
           <Item key={i} onDelete={() => actions.setListText(id, items.filter((_, j) => j !== i).join('\n'))}>
             <Editable
-              as="span" value={t}
+              as="span" rich value={t}
               // Commas split too, so several skills can be typed at once.
-              onCommit={(text) => actions.setListText(id, spliceLines(items, i, oneLine(text).split(',').join('\n')))}
+              onCommit={(text) => actions.setListText(id, spliceLines(items, i, byComma(oneLine(text)).join('\n')))}
             />
           </Item>
         ))}
@@ -169,7 +176,7 @@ export function SocialSection() {
       {socialLinks(doc.content).map((q) => (
         <div key={q.id} style={{ overflowWrap: 'anywhere' }}>
           <strong>{q.label}</strong><br />
-          <Editable as="span" value={q.text} onCommit={(url) => actions.setSocial(q.id, { url, on: !!url })} />
+          <Field fmtKey={`soc.${q.id}`} as="span" value={q.text} onCommit={(url) => actions.setSocial(q.id, { url, on: !!url })} />
         </div>
       ))}
       <button className="np addb" onClick={() => ui.setModal('social')}>+ Add or edit links</button>

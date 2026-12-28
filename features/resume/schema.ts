@@ -68,6 +68,8 @@ export const ContentSchema = z.object({
   dob: str(),
   site: str(),
   summary: str(),
+  /** Formatting of single-line texts (names, titles, headings), by field. See components/controls/field.tsx. */
+  fmt: z.record(z.string(), z.string()).default({}),
   /** Square JPEG data URL, cropped client-side to 320px. */
   photo: str(),
   exp: z.array(JobSchema).default([]),

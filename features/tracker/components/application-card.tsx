@@ -11,7 +11,6 @@ import { trackerActions } from '../state/store'
 import { StarRating } from './star-rating'
 
 const hrefOf = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`)
-/** "https://www.acme.com/jobs/1" becomes "acme.com". */
 const hostOf = (u: string) => hrefOf(u).replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0]
 
 const shortDate = (iso: string) => (iso ? new Date(iso + 'T00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '')

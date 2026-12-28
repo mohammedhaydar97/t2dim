@@ -32,8 +32,8 @@ export function CvThumbnail({ doc }: { doc: CvDocument }) {
       return (id === 'experience' ? c.exp : c.vol).filter(hasJobContent).slice(0, 3).flatMap((x) => [`${x.role}${x.company ? ' · ' + x.company : ''}`, ...splitLines(plain(x.bullets)).slice(0, 2)])
     }
     if (id === 'education') return c.edu.filter((e) => e.degree || e.school).map((e) => `${e.degree}${e.school ? ' · ' + e.school : ''}`)
-    if (id === 'skills') return [splitSkills(c.skills).join(', ')].filter(Boolean)
-    if (id === 'languages') return splitLines(c.langs)
+    if (id === 'skills') return [splitSkills(plain(c.skills)).join(', ')].filter(Boolean)
+    if (id === 'languages') return splitLines(plain(c.langs))
     if (id === 'technical' || id === 'softskills') return [splitLines(plain(c.lists[id] || '')).join('  ·  ')].filter(Boolean)
     if (isListSection(id)) return splitLines(plain(c.lists[id] || '')).slice(0, 4)
     return []

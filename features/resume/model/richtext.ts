@@ -1,7 +1,8 @@
 /**
  * Light inline formatting inside text fields. The stored value is the text with
  * a few tags in it: <b> <i> <u> <sub> <sup> and <a href>. Everything else is
- * escaped, so the markup is always safe to put into the page.
+ * escaped, so the markup is always safe to put into the page. A <left>,
+ * <center> or <right> around the whole text sets how it is aligned.
  */
 
 const TAGS: Record<string, string> = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', SUB: 'sub', SUP: 'sup' }
@@ -9,6 +10,22 @@ const BLOCKS = /^(DIV|P|LI|UL|OL|H[1-6])$/
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 const escAttr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+
+export type Align = 'left' | 'center' | 'right'
+
+const ALIGNED = /^<(left|center|right)>([\s\S]*)<\/\1>$/
+
+export function splitAlign(markup: string): { align: Align | ''; body: string } {
+  const m = ALIGNED.exec(markup)
+  return m ? { align: m[1] as Align, body: m[2] } : { align: '', body: markup }
+}
+
+/** `perLine` for list items, which are stored one per line: each line keeps its own alignment. */
+export function withAlign(body: string, align: string, perLine: boolean) {
+  if (!align || !body) return body
+  const wrap = (t: string) => `<${align}>${t}</${align}>`
+  return perLine ? body.split('\n').map((l) => (l.trim() ? wrap(l) : l)).join('\n') : wrap(body)
+}
 
 /** Only web, mail and phone links. A bare "site.com" becomes https://site.com. */
 export function safeHref(raw: string): string {
@@ -49,6 +66,8 @@ export function serialize(root: Node): string {
 /** Cleans stored markup (also old plain text) into markup that is safe to render. */
 export function normalize(markup: string): string {
   if (!markup) return ''
+  const { align, body } = splitAlign(markup)
+  if (align) return withAlign(normalize(body), align, false)
   if (!/[<&]/.test(markup)) return markup
   return serialize(new DOMParser().parseFromString(markup, 'text/html').body)
 }
@@ -61,6 +80,41 @@ export function plain(markup: string): string {
       const url = href.replace(/&amp;/g, '&')
       return text.replace(/<[^>]*>/g, '') === url ? text : `${text} (${url})`
     })
-    .replace(/<\/?(b|i|u|sub|sup|a)(\s[^>]*)?>/gi, '')
+    .replace(TAG, '')
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+}
+
+const TAG = /<\/?(b|i|u|sub|sup|a|left|center|right)(\s[^>]*)?>/gi
+
+/** Only the words: no formatting and no link addresses. */
+export const bare = (markup: string) => String(markup || '').replace(TAG, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
+/** Plain text as stored markup. */
+export const escapeText = (text: string) => esc(String(text || ''))
+
+/** A line this long that stops in the middle of a sentence was wrapped, not ended by the writer. */
+const WRAPPED = 60
+
+/**
+ * Joins lines that were only broken to fit another page, as in text pasted from a PDF or an email, so a paragraph
+ * fills the width it has here. Blank lines, short lines and lists keep their breaks.
+ */
+export function unwrap(markup: string): string {
+  if (!markup.includes('\n')) return markup
+  return markup.split(/(\n[^\S\n]*\n\s*)/).map((part) => {
+    const lines = part.split('\n').map((l) => l.trim())
+    if (lines.length < 2 || !part.trim()) return part
+    const text = lines.map((l) => plain(l).trim())
+    const widest = Math.max(...text.map((t) => t.length))
+    const isItem = (t: string) => /^([-\u2022*\u25aa\u203a]|\d+[.)])\s/.test(t)
+    const midSentence = (t: string) => t.length >= WRAPPED && !/[.!?:;]["')\u201d]?$/.test(t)
+    const wrapped = text.slice(0, -1).some(midSentence)
+    return lines.reduce((out, line, i) => {
+      const prev = text[i - 1]
+      // In wrapped text a line can also happen to end with its sentence: then it is as long as the others.
+      const join = !isItem(text[i]) && (midSentence(prev) || (wrapped && prev.length >= WRAPPED && prev.length >= widest * 0.8))
+      if (!join) return `${out}\n${line}`
+      return /[a-z]-$/i.test(prev) ? out + line : `${out} ${line}`
+    })
+  }).join('')
 }

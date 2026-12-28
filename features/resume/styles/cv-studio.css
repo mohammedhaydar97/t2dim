@@ -7,6 +7,13 @@
 .cv-studio *{box-sizing:border-box}
 .cv-studio button{font-family:inherit}
 
+/* Layout of the entries: the same on screen and in the PDF. */
+.cv-studio .sheet li::marker{color:var(--bc,inherit)}
+.cv-studio .sheet .ent [contenteditable]{display:inline-block;max-width:100%}
+.cv-studio .sheet .ent p[contenteditable],.cv-studio .sheet .ent div[contenteditable]{display:block}
+.cv-studio .sheet .ent li[contenteditable]{display:list-item}
+.cv-studio .sheet .ent strong[contenteditable]{display:block}
+
 /* Sheet editing affordances */
 @media screen{
 .cv-studio .sheet .wt{display:inline-flex;gap:4px}
@@ -28,11 +35,6 @@
 .cv-studio .sheet [data-ph]::before{content:attr(data-ph);opacity:.5;font-weight:400;font-style:italic}
 .cv-studio .sheet [data-ph]:not(:empty)::before{content:none}
 .cv-studio .sheet .ent:focus{outline:none}
-.cv-studio .sheet li::marker{color:var(--bc,inherit)}
-.cv-studio .sheet .ent [contenteditable]{display:inline-block;max-width:100%}
-.cv-studio .sheet .ent p[contenteditable],.cv-studio .sheet .ent div[contenteditable]{display:block}
-.cv-studio .sheet .ent li[contenteditable]{display:list-item}
-.cv-studio .sheet .ent strong[contenteditable]{display:block}
 .cv-studio .sheet .ent{position:relative}
 .cv-studio .sheet .enttool{position:absolute;inset-inline-start:-44px;top:-2px;display:none;flex-direction:column;align-items:center;background:#fff;border:1px solid #DCE2EE;border-radius:10px;padding:3px;gap:1px;z-index:3;box-shadow:0 6px 18px rgba(20,32,58,.14)}
 .cv-studio .sheet .ent:focus-within>.enttool,.cv-studio .sheet .ent:hover>.enttool{display:flex}
@@ -43,7 +45,7 @@
 .cv-studio .sheet .enttool button.plus:hover:not(:disabled){background:#E2571E}
 .cv-studio .sheet .enttool button:disabled{opacity:.35;cursor:default}
 .cv-studio .sheet .enttool hr{width:18px;border:0;border-top:1px solid #DCE2EE;margin:2px 0}
-.cv-studio .sheet .sectool{position:absolute;inset-inline-end:0;top:-10px;display:flex;gap:1px;padding:2px;background:#fff;border:1px solid #DCE2EE;border-radius:9px;box-shadow:0 4px 14px rgba(20,32,58,.12);opacity:0;transition:opacity .12s;z-index:2}
+.cv-studio .sheet .sectool{position:absolute;inset-inline-end:0;top:calc(var(--hs) * var(--lh) / 2);transform:translateY(-50%);display:flex;gap:1px;padding:2px;background:#fff;border:1px solid #DCE2EE;border-radius:9px;box-shadow:0 4px 14px rgba(20,32,58,.12);opacity:0;transition:opacity .12s;z-index:2}
 .cv-studio .sheet .sec:hover>.sectool,.cv-studio .sheet .sec:focus-within>.sectool{opacity:1}
 .cv-studio .sheet .sectool button{width:26px;height:26px;border:0;border-radius:6px;background:transparent;color:#14203A;display:grid;place-items:center;padding:0;cursor:pointer}
 .cv-studio .sheet .sectool button:hover:not(:disabled){background:#EEF1F7}
@@ -67,10 +69,9 @@
 .cv-studio .sframe{background:none;padding:0}
 .cv-studio .fwrap{display:flex;flex-direction:column;flex:none}
 .cv-studio .sheet.prev{position:relative}
-.cv-studio .sheet.prev::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--ph) - 2px),rgba(59,65,80,.5) calc(var(--ph) - 2px),rgba(59,65,80,.5) var(--ph))}
 .cv-studio .sheet.prev .np,.cv-studio .sheet.prev .sectool,.cv-studio .sheet.prev .enttool{display:none!important}
 .cv-studio .sheet.prev .po{display:inline!important}
-.cv-studio .sheet.prev .sec:has(.no-items){display:none}
+.cv-studio .sheet.prev .sec-slot:has(.no-items){display:none}
 .cv-studio .sheet.prev [data-ph]::before{content:none}
 .cv-studio .sheet.prev [contenteditable]{pointer-events:none;border-bottom:0!important;user-select:text}
 .cv-studio .sheet.prev [contenteditable]:empty{display:none!important}
@@ -80,8 +81,8 @@
 
 /* Start / end date fields and their month picker */
 @media screen{
-.cv-studio .drange{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
-.cv-studio .dfield{font:inherit;font-size:12px;line-height:1.5;color:inherit;background:transparent;border:1px solid transparent;border-bottom:1px dashed rgba(130,138,150,.75);border-radius:6px;padding:0 6px;cursor:pointer;white-space:nowrap}
+.cv-studio .drange{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:1lh}
+.cv-studio .dfield{font:inherit;line-height:1.25;margin-block:-2px;color:inherit;background:transparent;border:1px solid transparent;border-bottom:1px dashed rgba(130,138,150,.75);border-radius:6px;padding:0 6px;cursor:pointer;white-space:nowrap}
 .cv-studio .dfield.empty{opacity:.55}
 .cv-studio .dfield[aria-expanded="true"],.cv-studio .dfield:focus-visible{outline:none;border:1px solid #FF7A45;box-shadow:0 0 0 1px #FF7A45;opacity:1}
 .cv-studio .dpop{position:fixed;top:0;left:0;z-index:35;width:240px;background:#fff;color:#14203A;border:1px solid #DCE2EE;border-radius:12px;padding:10px 12px;box-shadow:0 12px 30px rgba(20,32,58,.18);font-family:var(--font-outfit),system-ui,sans-serif;display:flex;flex-direction:column;gap:8px;font-size:14px;font-weight:400;letter-spacing:0;word-spacing:0;text-align:start;text-transform:none;line-height:1.4;cursor:default}
@@ -206,7 +207,15 @@
 .cv-studio .sec-col-title{margin:0 0 2px;font-size:13px;font-weight:600;color:var(--st-muted)}
 .cv-studio .sec-empty{margin:0;padding:10px;border:1.5px dashed var(--st-border);border-radius:10px;font-size:13px;color:var(--st-muted);text-align:center}
 .cv-studio .sec-row{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px 0 8px;border:1px solid var(--st-border);border-radius:10px;background:var(--st-surface-2);cursor:grab;font-size:14px;font-weight:500}
-.cv-studio .sec-row[data-dragging]{opacity:.45}
+.cv-studio .sec-row,.cv-studio .add-chip,.cv-studio [data-swapy-handle]{touch-action:none}
+.cv-studio .sec-drag{display:contents}
+.cv-studio [data-swapy-dragging]{opacity:.8;cursor:grabbing}
+.cv-studio .sheet [data-swapy-dragging]{opacity:.94;background:var(--colbg,#fff);box-shadow:0 10px 30px rgba(20,32,58,.22);border-radius:6px}
+.cv-studio .sec-slot[data-swapy-highlighted],.cv-studio .sec-slot:has(.ent-slot[data-swapy-highlighted]),.cv-studio .sheet:has([data-swapy-item^="entry:"][data-swapy-dragging]) .ent-slot[data-swapy-highlighted]{outline:2px dashed #E2571E;outline-offset:3px;border-radius:8px}
+/* While an entry is dragged, only the entries around it are places to drop. */
+.cv-studio .sheet:has([data-swapy-item^="entry:"][data-swapy-dragging]) .sec-slot{outline:none!important}
+/* Swapy fixes slot sizes in screen pixels, which are wrong inside the zoomed page. The slots keep their size anyway. */
+.cv-studio .sheet .sec-slot,.cv-studio .sheet .ent-slot{width:auto!important;max-width:none!important;height:auto!important}
 .cv-studio .sec-grip{color:var(--st-muted);flex:none}
 .cv-studio .sec-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cv-studio .sec-acts{display:flex;gap:1px;opacity:.35;transition:opacity .12s}
@@ -244,11 +253,11 @@
 
 @media print{
   .cv-studio{background:#fff!important;min-height:0}
-  .cv-studio .np{display:none!important}
+  .cv-studio .np,.cv-studio .pexit{display:none!important}
   .cv-studio .sheet{zoom:1!important;box-shadow:none!important}
-  .cv-studio .sheet [contenteditable]:empty{display:none}
+  .cv-studio .sheet [contenteditable]:empty{display:none!important}
   .cv-studio .sheet .po{display:inline!important}
-  .cv-studio .sheet .sec:has(.no-items){display:none}
+  .cv-studio .sheet .sec-slot:has(.no-items){display:none}
   .cv-studio .st-app,.cv-studio .st-main{display:block!important}
   .cv-studio .st-canvas{padding:0!important;display:block!important;overflow:visible!important}
   .cv-studio .shw{display:block!important;overflow:visible!important;padding:0!important}
@@ -262,16 +271,50 @@
 .cv-studio .sheet .itmdel:hover{background:#fde8e6}
 
 
-.cv-studio .sheet .pgap{position:absolute;left:-10px;right:-10px;height:22px;margin-top:-11px;background:var(--gapbg,var(--st-bg));z-index:6;pointer-events:none}
+.cv-studio .sheet .pgap{position:absolute;left:-30px;right:-30px;background:var(--st-bg);z-index:6;pointer-events:none}
 .cv-studio .sheet .pgap span,.cv-studio .sheet .pgnum{position:absolute;inset-inline-end:14px;font:600 11px/1 system-ui,sans-serif;letter-spacing:.02em;color:#fff;background:rgba(12,20,38,.55);border-radius:999px;padding:4px 9px}
-.cv-studio .sheet .pgap span{top:28px;color:#5B6579;background:#EEF1F7}
+.cv-studio .sheet .pgap span{top:calc(100% + 8px);inset-inline-end:44px;color:#5B6579;background:#EEF1F7}
 .cv-studio .sheet .pgnum{top:8px;color:#5B6579;background:#EEF1F7;z-index:6;pointer-events:none}
-@media print{.cv-studio .sheet .pgap,.cv-studio .sheet .pgnum{display:none!important}.cv-studio .sheet{min-height:calc(var(--ph) * var(--pages, 1) - 4px)!important}}
-.cv-studio .sheet .ent .optc{display:none}
+.cv-studio .sheet .pgfoot{position:absolute;inset-inline:0;top:calc(var(--screen) - 40px);padding:8px 40px 0;display:flex;justify-content:flex-end;gap:16px;color:#6b7280;font-size:11.5px;pointer-events:none}
+@media print{
+  .cv-studio .sheet .pgap,.cv-studio .sheet .pgnum{display:none!important}
+  .cv-studio .sheet{min-height:calc((var(--ph) - .5px) * var(--pages, 1) - .5px)!important}
+  .cv-studio .sheet .pgfoot{top:calc(var(--print) - 40px)}
+}
+/* The hidden copy the page breaks are worked out on: laid out like the PDF (keep in step with the print rules above). */
+.cv-studio .sheet.measure{zoom:1!important;position:absolute!important;left:-9999px;top:0;min-height:0!important;visibility:hidden}
+.cv-studio .sheet.measure :is(.np,.sectool,.enttool,[contenteditable]:empty,.sec-slot:has(.no-items)){display:none!important}
+.cv-studio .sheet.measure .po{display:inline!important}
+/* Stays a moment after leaving, so a click on something further down still lands on it. */
+.cv-studio .sheet .ent .optc{display:none;transition:display .25s allow-discrete}
 .cv-studio .sheet .ent:focus-within .optc{display:block}
-.cv-studio .sheet .secadd{margin:0;min-height:24px;padding:0 10px;font-size:11.5px;text-transform:none;letter-spacing:0;white-space:nowrap}
-.cv-studio .sheet .pgpush{display:block;list-style:none;flex:0 0 100%;width:100%;margin:0!important;padding:0!important;pointer-events:none}
-@media print{.cv-studio .sheet .pgpush{display:block!important}}
+/* The same for empty fields inside a line of text. */
+.cv-studio .sheet .ent .opti{display:none;transition:display .25s allow-discrete}
+.cv-studio .sheet .ent:focus-within .opti{display:inline}
+/* Photo tools lie over the header, so they take no room the PDF does not have. */
+.cv-studio .sheet .photo{position:relative;flex:none}
+.cv-studio .sheet .phototool{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;background:#fff;border:1px solid #DCE2EE;border-radius:9px;opacity:0;transition:opacity .12s}
+.cv-studio .sheet .photo:hover>.phototool,.cv-studio .sheet .photo:focus-within>.phototool{opacity:1}
+.cv-studio .sheet .phototool .addb{margin:0;min-height:26px;padding:0 8px;font-size:11px}
+.cv-studio .sheet .photoadd{position:absolute;bottom:10px;inset-inline-end:10px;display:flex;align-items:center;gap:5px;padding:3px 9px;border:1px dashed #8a93a0;border-radius:8px;font-size:11px;font-weight:600;color:#5b6472;background:#f1f3f5;cursor:pointer}
+.cv-studio .sheet .photoadd:focus-within{outline:2px solid #FF7A45}
+/* The chosen job type shows as text while editing too, like in the PDF. */
+.cv-studio .sheet .jobtype{display:inline}
+.cv-studio .sheet .secadd{align-self:center;margin:-6px 0;min-height:24px;flex:0 1 auto;min-width:34px;padding:0 10px;font-size:11.5px;text-transform:none;letter-spacing:0;white-space:normal;text-align:start}
+/* In a narrow column the label drops its last words instead of pushing the heading onto two lines. */
+.cv-studio .sheet .secadd>span{display:block;height:1.5em;line-height:1.5;overflow:hidden}
+.cv-studio .sheet .pgpush{display:block;list-style:none;flex:0 0 auto;width:100%;margin:0!important;padding:0!important;pointer-events:none}
+/* Text that continues on the next page: an empty float that takes no room until --at, then pushes the next lines down. */
+.cv-studio .sheet [data-split]::before{content:""!important;float:left;width:100%;height:calc(var(--at) + var(--gap));shape-outside:inset(calc(var(--at) + 1px) 0 0 0);pointer-events:none}
+/* What prints is a copy in which that text is really cut in two (print-copy.ts). */
+.cv-studio .sheet.printcopy{display:none!important}
+@media print{
+  .cv-studio .sheet [data-split]::before{content:none!important}
+  .cv-studio .sheet.printcopy{display:flex!important}
+  .cv-studio .sheet.noprint{display:none!important}
+}
+/* In print the browser starts the new page itself, so the breaks can never drift. 36px is TOP in paginate.ts. */
+@media print{.cv-studio .sheet .pgpush{display:block!important;height:36px!important;break-before:page}}
 .cv-studio .rtb{position:fixed;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;background:var(--st-surface);color:var(--st-text);border:1px solid var(--st-border);border-radius:12px;padding:4px;box-shadow:var(--st-shadow)}
 .cv-studio .rtbtn{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;padding:0}
 .cv-studio .rtbtn:hover:not(:disabled){background:var(--st-hover)}
@@ -308,3 +351,16 @@
 .cv-studio .dpop .dyearonly{min-height:30px;font-size:13px;font-weight:600;color:#5B6579}
 .cv-studio .dpop .dyearonly[aria-pressed="true"],.cv-studio .dpop .dyearonly[aria-pressed="true"]:hover{background:#14203A;color:#fff}
 .cv-studio .dpop .dyearonly:disabled{opacity:.4;cursor:default}
+
+/* Alignment chosen in the formatting bar. A field in a row of fields moves its whole line. */
+.cv-studio .sheet [data-align="left"]{text-align:left!important}
+.cv-studio .sheet .row:has([data-align="left"]){justify-content:flex-start!important;text-align:left;width:auto!important}
+.cv-studio .sheet .itm:has([data-align="left"]){justify-content:flex-start;text-align:left}
+.cv-studio .sheet [data-align="center"]{text-align:center!important}
+.cv-studio .sheet .row:has([data-align="center"]){justify-content:center!important;text-align:center;width:auto!important}
+.cv-studio .sheet .itm:has([data-align="center"]){justify-content:center;text-align:center}
+.cv-studio .sheet [data-align="right"]{text-align:right!important}
+.cv-studio .sheet .row:has([data-align="right"]){justify-content:flex-end!important;text-align:right;width:auto!important}
+.cv-studio .sheet .itm:has([data-align="right"]){justify-content:flex-end;text-align:right}
+.cv-studio .sheet .row.grow:has([data-align]){flex:1}
+.cv-studio .sheet li:is([data-align="center"],[data-align="right"]){list-style-position:inside}

@@ -12,9 +12,9 @@ const LIMIT = 100
 
 /**
  * Document state with undo/redo. Every change goes through `commit(recipe)`;
- * a recipe that returns the same object is a no-op and adds no history.
+ * a recipe that returns the same object is a no-op and adds no history. `onChange` gets every new document.
  */
-export function useCvHistory(initial: CvDocument) {
+export function useCvHistory(initial: CvDocument, onChange: (doc: CvDocument) => void) {
   const [doc, setDoc] = useState(initial)
   const [depth, setDepth] = useState({ past: 0, future: 0 })
   const docRef = useRef(initial)
@@ -24,7 +24,8 @@ export function useCvHistory(initial: CvDocument) {
     docRef.current = next
     setDoc(next)
     setDepth({ past: hist.current.past.length, future: hist.current.future.length })
-  }, [])
+    onChange(next)
+  }, [onChange])
 
   const commit = useCallback<Commit>((recipe, key = '') => {
     const cur = docRef.current

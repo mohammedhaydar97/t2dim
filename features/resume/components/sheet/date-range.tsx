@@ -133,7 +133,7 @@ export function DateRange({ value, onChange }: Props) {
   const field = (side: Side) => {
     const text = side === 'end' && value.current ? 'Present' : fieldText(value[side], value.hideMonth)
     return (
-      <span style={{ position: 'relative', display: 'inline-block' }}>
+      <span style={{ position: 'relative', display: 'inline-flex' }}>
         <button
           className={`dfield ${text ? '' : 'empty'}`} aria-label={`${side === 'start' ? 'Start' : 'End'} date`}
           aria-haspopup="dialog" aria-expanded={shown === side}

@@ -52,7 +52,7 @@ export function buildTheme(doc: CvDocument, off: HiddenMap) {
     ps: '92px', headPad: '36px 44px 18px', nameSize: '34px', titleSize: '16px', titleW: 500,
     contactsInHead: true, strip: false, mainHead: INK, mainRule: INK, mainSub: INK, mainMuted: '#4b5563',
     hSize: '12.5px', hSpace: '.12em', hBw: '2px', hDisp: 'block', roleColor: 'inherit', orgW: 600, orgSize: '12.5px',
-    listColor: 'inherit', bulletColor: 'inherit',
+    listColor: 'inherit', bulletColor: 'inherit', lineHeight: 1.5,
   }
   const bannerOverrides = banner ? {
     ps: '130px', headPad: '34px 44px 18px', titleSize: '18px', titleW: 400, contactsInHead: false, strip: true,
@@ -61,7 +61,8 @@ export function buildTheme(doc: CvDocument, off: HiddenMap) {
   } : {}
   const classic = s.tpl === 'classic'
   const classicOverrides = classic ? {
-    ps: '84px', headPad: '30px 44px 6px', nameSize: '24px', titleSize: '13px', titleW: 400,
+    // Single-spaced with half-inch sides, as in the Word template.
+    ps: '84px', headPad: '30px 48px 6px', lineHeight: 1.25, nameSize: '24px', titleSize: '13px', titleW: 400,
     mainHead: '#000000', mainRule: '#000000', mainSub: '#000000', mainMuted: '#000000', hSize: '12.5px', hSpace: '0', hBw: '1.5px',
     orgW: 700, orgSize: '13px',
   } : {}
@@ -91,7 +92,7 @@ export function buildTheme(doc: CvDocument, off: HiddenMap) {
     sumInHead: banner && !off.profile,
     footer: !!(s.fDate || s.fPage),
     footDate: s.fDate ? todayText() : '',
-    footPage: s.fPage ? (s.fFmt === 'long' ? 'Page 1 of 1' : '1/1') : '',
+    footPage: (page: number, pages: number) => (!s.fPage ? '' : s.fFmt === 'long' ? `Page ${page} of ${pages}` : `${page}/${pages}`),
   }
 }
 
@@ -131,7 +132,7 @@ export function buildColumns(doc: CvDocument, theme: SheetTheme, off: HiddenMap)
   let cols: ColumnView[]
 
   if (columnCount(doc) === 1) {
-    cols = [{ col: 'main', side: false, flex: '1 1 auto', bg: '#ffffff', color: '#1d2430', pad: '20px 40px 36px', ids: shown }]
+    cols = [{ col: 'main', side: false, flex: '1 1 auto', bg: '#ffffff', color: '#1d2430', pad: theme.classic ? '20px 48px 36px' : '20px 40px 36px', ids: shown }]
   } else {
     const g = Math.max(16, Math.min(120, Number(doc.layout.gap) || 72))
     const inner = Math.round(g * 0.55)

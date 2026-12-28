@@ -3,6 +3,7 @@
 import { Suspense, use, useEffect, useState } from 'react'
 import { browser } from 'react-dom'
 import { loadInitialDocument, useAutosave } from '../state/persistence'
+import { newestDoc } from '../state/live-docs'
 import { StudioProvider, useStudio } from '../state/studio-context'
 import { StudioModeContext, type StudioMode } from '../state/studio-mode'
 import type { CvDocument } from '../schema'
@@ -16,13 +17,14 @@ type Props = {
   resumeId: string | null
   /** The saved CV from the database, if there is one. */
   initial: CvDocument | null
+  /** When the saved CV was last changed (ms). */
+  savedAt?: number
   /** 'profile' edits your profile instead of a saved CV. Default 'resume'. */
   mode?: StudioMode
 }
 
-function Workspace({ resumeId, mode }: { resumeId: string | null; mode: StudioMode }) {
-  const { doc, ui } = useStudio()
-  useAutosave(resumeId, doc, mode)
+function Workspace() {
+  const { ui } = useStudio()
   const { closeBars } = ui
 
   // Escape closes any open toolbar menu.
@@ -48,13 +50,14 @@ function Workspace({ resumeId, mode }: { resumeId: string | null; mode: StudioMo
   )
 }
 
-function BrowserStudio({ resumeId, initial, mode = 'resume' }: Props) {
+function BrowserStudio({ resumeId, initial, savedAt = 0, mode = 'resume' }: Props) {
   // The starting document is filled from the profile, which lives in the browser.
   use(browser('CV Studio fills contact details from the in-browser profile'))
-  const [start] = useState(() => loadInitialDocument(initial, mode))
+  const [start] = useState(() => loadInitialDocument(newestDoc(resumeId, savedAt) ?? initial, mode))
+  const { save } = useAutosave(resumeId, mode)
   return (
     <StudioModeContext.Provider value={mode}>
-      <StudioProvider initial={start}>{() => <Workspace resumeId={resumeId} mode={mode} />}</StudioProvider>
+      <StudioProvider resumeId={resumeId} initial={start} onChange={save}>{() => <Workspace />}</StudioProvider>
     </StudioModeContext.Provider>
   )
 }

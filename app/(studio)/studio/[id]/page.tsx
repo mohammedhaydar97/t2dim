@@ -15,7 +15,7 @@ async function StudioLoader({ params }: { params: PageProps<'/studio/[id]'>['par
   const hydrate = <ProfileHydrator userId={userId} profile={profile} />
   if (id === 'new') return <>{hydrate}<CvStudio resumeId={null} initial={null} /></>
   if (!resume) notFound()
-  return <>{hydrate}<CvStudio resumeId={resume.id} initial={{ ...resume.data, title: resume.data.title || resume.title }} /></>
+  return <>{hydrate}<CvStudio resumeId={resume.id} initial={{ ...resume.data, title: resume.data.title || resume.title }} savedAt={Date.parse(resume.updatedAt)} /></>
 }
 
 /** /studio/new starts a CV; /studio/:id opens a saved one. */

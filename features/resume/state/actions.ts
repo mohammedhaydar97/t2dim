@@ -133,6 +133,15 @@ export function createStudioActions(commit: Commit, getDoc: () => CvDocument) {
         return { ...next, layout: { ...next.layout, order: o, place } }
       }),
 
+    /** Formatting of a single-line text. Empty removes it. */
+    setFormat: (key: string, markup: string) =>
+      commit((d) => {
+        if ((d.content.fmt[key] || '') === markup) return d
+        const fmt = { ...d.content.fmt, [key]: markup }
+        if (!markup) delete fmt[key]
+        return { ...d, content: { ...d.content, fmt } }
+      }),
+
     // Text lists
     setListText: (id: SectionId, text: string) =>
       commit((d) => (d.content.lists[id] === text ? d : { ...d, content: { ...d.content, lists: { ...d.content.lists, [id]: text } } })),

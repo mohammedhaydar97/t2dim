@@ -12,8 +12,8 @@ const PLACEHOLDER: Record<Key, string> = {
 
 /**
  * The contact line under the name (`head`) or in the banner strip (`strip`).
- * Empty slots keep a placeholder so the person sees what can be filled in;
- * phone2 and date of birth only appear once they have a value.
+ * Until something is filled in, placeholders show what goes here. After that only the filled
+ * details are listed, so the line takes the same room as in the PDF.
  */
 export function contactSlots(doc: CvDocument, variant: 'head' | 'strip'): ContactSlot[] {
   const { content: c, settings: s } = doc
@@ -33,5 +33,7 @@ export function contactSlots(doc: CvDocument, variant: 'head' | 'strip'): Contac
     : ['email', 'phone', 'phone2?', 'location', 'dob?', 'site']
   const base = keys.flatMap((k) => (k.endsWith('?') ? optional(k.slice(0, -1) as Key) : [slot(k as Key)]))
   const social = socialLinks(c).map<ContactSlot>((q) => ({ key: 'soc:' + q.id, text: q.text, placeholder: '', kind: 'soc' }))
-  return [...base, ...social]
+  const all = [...base, ...social]
+  const filled = all.filter((q) => q.text)
+  return filled.length ? filled : all
 }

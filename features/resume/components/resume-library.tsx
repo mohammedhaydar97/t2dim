@@ -16,6 +16,7 @@ import { folderActions, hydrateFolders, tagActions, useFolders, type FolderState
 import { readProfile } from '@/features/profile/store'
 import { newCvFromProfile } from '../model/profile'
 import type { CvDocument } from '../schema'
+import { putLiveDoc, useLiveDocs } from '../state/live-docs'
 import { CvThumbnail } from './cv-thumbnail'
 import { FolderCard } from './folder-card'
 
@@ -41,7 +42,16 @@ function editedLabel(at: number) {
 export function ResumeLibrary({ resumes, folders: initialFolders, assignments: initialAssignments, tags: initialTags }: { resumes: ServerResume[] } & { folders: FolderState['folders']; assignments: FolderState['assignments']; tags: FolderState['tags'] }) {
   const router = useRouter()
   const data = useFolders()
-  const [items, setItems] = useState<Item[]>(resumes)
+  const live = useLiveDocs()
+  const [saved, setItems] = useState<Item[]>(resumes)
+  // This page can stay alive while the studio is open: take the new list whenever the server sends one.
+  const [lastSent, setLastSent] = useState(resumes)
+  if (lastSent !== resumes) { setLastSent(resumes); setItems(resumes) }
+  // Edits made in this tab show at once, even while they are still being saved.
+  const items = saved.map((r): Item => {
+    const edit = live?.[r.id]
+    return edit && edit.at > r.updatedAt ? { ...r, title: edit.doc.title || r.title, name: edit.doc.content.name, updatedAt: edit.at, doc: edit.doc } : r
+  })
   useEffect(() => { hydrateFolders({ folders: initialFolders, assignments: initialAssignments, tags: initialTags }) }, [initialFolders, initialAssignments, initialTags])
   const [current, setCurrent] = useState(ALL)
   const [tagFilter, setTagFilter] = useState('')
@@ -94,7 +104,7 @@ export function ResumeLibrary({ resumes, folders: initialFolders, assignments: i
   }
   const rename = async (r: Item, title: string) => {
     const name = title.trim().slice(0, 60)
-    setItems((all) => all.map((x) => (x.id === r.id ? { ...x, title: name, doc: { ...x.doc, title: name } } : x)))
+    putLiveDoc(r.id, { ...r.doc, title: name })
     await renameResume(r.id, name)
   }
   const duplicate = async (r: Item) => {
