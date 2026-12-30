@@ -1,28 +1,32 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { cn } from '@/lib/utils'
-import { PALETTE } from '../../model/palette'
 import type { PipelineStats } from '../../model/stats'
 
 /** How many applications sit in each stage of a pipeline. */
 export function PipelineBreakdown({ pipeline }: { pipeline: PipelineStats }) {
+  const max = Math.max(1, ...pipeline.stages.map((x) => x.count))
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{pipeline.name}</CardTitle>
         <CardDescription>{pipeline.total} {pipeline.total === 1 ? 'application' : 'applications'}</CardDescription>
       </CardHeader>
-      <CardContent className="grid gap-3">
-        {pipeline.stages.map(({ stage, count }) => (
-          <div key={stage.id} className="grid gap-1">
-            <div className="flex items-center justify-between text-sm">
-              <span className="flex items-center gap-2"><span className={cn('size-2 rounded-full', PALETTE[stage.color].dot)} />{stage.name}</span>
-              <span className="tabular-nums text-muted-foreground">{count}</span>
+      <CardContent>
+        <div
+          className="flex h-52 items-stretch gap-2" role="img"
+          aria-label={pipeline.stages.map(({ stage, count }) => `${stage.name}: ${count}`).join(', ')}
+        >
+          {pipeline.stages.map(({ stage, count }) => (
+            <div key={stage.id} title={`${stage.name}: ${count}`} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              <div className="flex w-full flex-1 flex-col items-center justify-end gap-1 border-b">
+                <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+                {/* 85% leaves room for the number above the tallest bar. */}
+                <div className="w-full max-w-14 rounded-t" style={{ background: stage.color, height: `${(count / max) * 85}%`, minHeight: count ? 4 : 0 }} />
+              </div>
+              <span className="w-full truncate text-center text-xs text-muted-foreground">{stage.name}</span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div className={cn('h-full rounded-full', PALETTE[stage.color].dot)} style={{ width: pipeline.total ? `${(count / pipeline.total) * 100}%` : 0 }} />
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </CardContent>
     </Card>
   )

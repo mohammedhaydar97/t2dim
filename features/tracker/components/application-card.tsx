@@ -1,13 +1,14 @@
 'use client'
 
-import { Building2, CalendarDays, ExternalLink, FileText, MapPin, StickyNote, Wallet } from 'lucide-react'
+import { Building2, CalendarDays, Copy, ExternalLink, FileText, MapPin, StickyNote, Wallet } from 'lucide-react'
 import Link from 'next/link'
 import { useRef } from 'react'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
-import { PALETTE } from '../model/palette'
 import type { Application, Stage } from '../schema'
 import { trackerActions } from '../state/store'
+import { ActivityBadge } from './activity-badge'
 import { StarRating } from './star-rating'
 
 const hrefOf = (u: string) => (/^https?:\/\//i.test(u) ? u : `https://${u}`)
@@ -42,18 +43,28 @@ export function ApplicationCard({ app, stage, onOpen }: Props) {
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } }}
       className={cn(
         'cursor-grab border-l-4 text-left outline-none transition-shadow hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing',
-        PALETTE[stage.color].bar,
       )}
+      style={{ borderLeftColor: stage.color }}
     >
       <CardHeader>
         <CardTitle className="flex items-center gap-1.5">
           <Building2 className="size-3.5 shrink-0 text-muted-foreground" />
           <span className="truncate">{app.company || 'Untitled company'}</span>
         </CardTitle>
+        <CardAction>
+          <Button
+            type="button" variant="ghost" size="icon-xs" data-swapy-no-drag aria-label="Duplicate application" title="Duplicate"
+            onClick={(e) => { e.stopPropagation(); trackerActions.duplicateApplication(app.id) }}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
+            <Copy />
+          </Button>
+        </CardAction>
         {app.role && <CardDescription className="truncate">{app.role}</CardDescription>}
         <StarRating size="sm" value={app.rating} onChange={(rating) => trackerActions.updateApplication(app.id, { rating })} className="-ml-0.5" />
       </CardHeader>
       <CardContent className="flex flex-col items-start gap-2 empty:hidden">
+      <ActivityBadge activities={app.activities} />
       {app.notes.trim() && (
         <p className="flex items-start gap-1.5 rounded-md bg-muted/60 px-2 py-1.5 text-xs text-muted-foreground" title={app.notes}>
           <StickyNote className="mt-0.5 size-3 shrink-0" />

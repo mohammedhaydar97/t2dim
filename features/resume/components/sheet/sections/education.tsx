@@ -24,7 +24,9 @@ export function EducationSection({ tone }: SectionBodyProps) {
             {theme.classic ? (
               <>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '2px 12px' }}>
-                  <Field fmtKey={`${e.id}.school`} as="strong" value={e.school} placeholder="School" onCommit={(school) => set({ school })} style={{ fontWeight: 700 }} />
+                  <div className="row grow">
+                    <Field fmtKey={`${e.id}.school`} as="strong" value={e.school} placeholder="School" onCommit={(school) => set({ school })} style={{ fontWeight: 700 }} />
+                  </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '4px 10px' }}>
                     <DateRange value={e} onChange={set} />
                     <span className="po">{dateRangeText(doc.settings, e)}</span>

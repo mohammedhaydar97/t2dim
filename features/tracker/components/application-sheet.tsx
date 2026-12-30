@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { trackerActions } from '../state/store'
+import { ActivityFields } from './activity-fields'
 import { ResumePicker } from './resume-picker'
 import { StarRating } from './star-rating'
 import type { Application, Pipeline, ResumeOption } from '../schema'
@@ -39,6 +40,7 @@ export function ApplicationSheet({ pipeline, app, stageId, resumes, resumesUnava
   const [form, setForm] = useState({
     company: app?.company ?? '', role: app?.role ?? '', ...splitPlace(app?.location ?? ''), salary: app?.salary ?? '',
     url: app?.url ?? '', appliedAt: app?.appliedAt ?? '', notes: app?.notes ?? '', stageId: app?.stageId ?? stageId, resumeId: app?.resumeId ?? '', rating: app?.rating ?? 0,
+    activities: app?.activities ?? [],
   })
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
@@ -117,6 +119,7 @@ export function ApplicationSheet({ pipeline, app, stageId, resumes, resumesUnava
                 <p className="text-xs text-muted-foreground">No saved resumes yet. <Link href="/dashboard/resumes" className="underline">Create one</Link>, then link it here.</p>
               )}
             </div>
+            <ActivityFields value={form.activities} onChange={(activities) => setForm((f) => ({ ...f, activities }))} />
             <div className={field}><Label htmlFor="ap-notes">Notes</Label><textarea id="ap-notes" className={area} value={form.notes} onChange={set('notes')} placeholder="Contacts, interview dates, questions to ask..." /></div>
           </div>
           <SheetFooter className="mt-auto flex-row justify-between">

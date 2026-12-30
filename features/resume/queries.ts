@@ -1,5 +1,5 @@
 import 'server-only'
-import { and, desc, eq, inArray } from 'drizzle-orm'
+import { and, count, desc, eq, inArray } from 'drizzle-orm'
 import { db } from '@/db/client'
 import { folders, resumes, resumeTags } from '@/db/schema'
 import { requirePermission } from '@/lib/auth/dal'
@@ -38,6 +38,13 @@ export async function getResume(id: string): Promise<StoredResume | null> {
   if (!row) return null
   const tagRows = await db.select().from(resumeTags).where(eq(resumeTags.resumeId, id))
   return toStored(row, tagRows.map((t) => t.tag).sort())
+}
+
+/** How many CVs the signed-in user has. */
+export async function countResumes() {
+  const { userId } = await requirePermission('resumes:read')
+  const [row] = await db.select({ total: count() }).from(resumes).where(eq(resumes.userId, userId))
+  return row.total
 }
 
 export async function listFolders() {

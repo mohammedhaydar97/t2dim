@@ -1,4 +1,4 @@
-import { index, integer, pgTable, smallint, text, timestamp, check } from 'drizzle-orm/pg-core'
+import { index, integer, jsonb, pgTable, smallint, text, timestamp, check } from 'drizzle-orm/pg-core'
 import { sql } from 'drizzle-orm'
 
 /** A job-search pipeline, such as "Job applications". */
@@ -37,6 +37,10 @@ export const applications = pgTable('applications', {
   /** yyyy-mm-dd, or empty. */
   appliedAt: text('applied_at').notNull().default(''),
   notes: text().notNull().default(''),
+  /** To-dos with a date (features/tracker/schema.ts). */
+  activities: jsonb().notNull().default([]),
+  /** Ids of the stages it has been in, oldest first. */
+  history: jsonb().notNull().default([]),
   /** 0 (not rated) to 5. Cards are listed best first. */
   rating: smallint().notNull().default(0),
   /** The CV sent with this application, and its title when it was linked. */

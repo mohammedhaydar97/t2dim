@@ -1,13 +1,13 @@
 'use client'
 
-import { Pencil, Plus, Search } from 'lucide-react'
+import { GripVertical, Pencil, Plus, Search } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSwapy } from '@/hooks/use-swapy'
 import { cn } from '@/lib/utils'
-import { PALETTE } from '../model/palette'
+import { dropOnBoard, stageItem, stageSlot } from '../model/board-drag'
 import { trackerActions, useTracker } from '../state/store'
 import { ApplicationCard } from './application-card'
 import { ApplicationSheet } from './application-sheet'
@@ -33,21 +33,20 @@ export function TrackerBoard({ resumes, resumesUnavailable }: { resumes: ResumeO
     cards: apps.filter((a) => a.stageId === stage.id && matches(a)).sort((a, b) => b.rating - a.rating),
   }))
 
-  // Every card sits in a numbered slot of its stage, plus one empty slot at the end so a card can go to an empty stage.
-  // Dragging a card onto another swaps them. Dragging is off while a search hides some cards.
+  // Cards and whole stages are dragged with the same Swapy instance. Dragging is off while a search hides some cards.
   const boardRef = useSwapy<HTMLDivElement>({
     enabled: !q,
     ready: !!state,
+    animation: 'none',
     signature: columns.map((c) => c.stage.id + ':' + c.cards.map((a) => a.id).join(',')).join('|'),
-    onSwap: (map) => {
-      const next: Record<string, string[]> = {}
-      for (const { stage } of columns) {
-        next[stage.id] = Object.entries(map)
-          .filter(([slot]) => slot.slice(0, slot.lastIndexOf(':')) === stage.id)
-          .sort(([a], [b]) => Number(a.slice(a.lastIndexOf(':') + 1)) - Number(b.slice(b.lastIndexOf(':') + 1)))
-          .map(([, id]) => id)
+    onMove: (move) => {
+      if (!pipeline) return
+      const next = dropOnBoard(move, columns.map((c) => ({ id: c.stage.id, cards: c.cards.map((a) => a.id) })))
+      if (next?.order) {
+        const stages = next.order.flatMap((id) => pipeline.stages.find((s) => s.id === id) ?? [])
+        trackerActions.updatePipeline({ ...pipeline, stages })
       }
-      trackerActions.arrange(next)
+      if (next?.cards) trackerActions.arrange(next.cards)
     },
   })
 
@@ -101,13 +100,17 @@ export function TrackerBoard({ resumes, resumesUnavailable }: { resumes: ResumeO
       </div>
 
       <div ref={boardRef} className="flex min-h-0 flex-1 items-stretch gap-4 overflow-auto pb-2">
-        {columns.map(({ stage, cards }) => (
-          <section key={stage.id} aria-label={stage.name} className="flex min-h-full w-72 shrink-0 flex-col rounded-xl border bg-muted/40">
-            <header className={cn('flex items-center gap-2 rounded-t-xl px-3 py-2.5', PALETTE[stage.color].head)}>
-              <span className={cn('size-2.5 rounded-full', PALETTE[stage.color].dot)} />
+        {columns.map(({ stage, cards }, column) => (
+          // A stage sits in a numbered place, like a card does, so it can be dragged to another one.
+          <div key={column} data-swapy-slot={stageSlot(column)} className="flex w-72 shrink-0 rounded-xl data-[swapy-highlighted]:bg-primary/10">
+          <div key={stage.id} data-swapy-item={stageItem(stage.id)} className="flex min-w-0 flex-1">
+          <section aria-label={stage.name} className="flex min-h-full min-w-0 flex-1 flex-col rounded-xl border bg-muted/40">
+            <header data-swapy-handle title="Drag to move this stage" className="flex cursor-grab touch-none items-center gap-2 rounded-t-xl px-3 py-2.5 select-none active:cursor-grabbing" style={{ background: `${stage.color}1a` }}>
+              <GripVertical className="-ml-1 size-4 text-muted-foreground" />
+              <span className="size-2.5 rounded-full" style={{ background: stage.color }} />
               <h2 className="text-sm font-semibold">{stage.name}</h2>
               <span className="rounded-full bg-background px-2 text-xs text-muted-foreground">{cards.length}</span>
-              <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label={`Add application to ${stage.name}`} onClick={() => setCard({ id: null, stageId: stage.id })}>
+              <Button data-swapy-no-drag variant="ghost" size="icon-sm" className="ml-auto" aria-label={`Add application to ${stage.name}`} onClick={() => setCard({ id: null, stageId: stage.id })}>
                 <Plus />
               </Button>
             </header>
@@ -137,6 +140,8 @@ export function TrackerBoard({ resumes, resumesUnavailable }: { resumes: ResumeO
               </div>
             </div>
           </section>
+          </div>
+          </div>
         ))}
       </div>
 

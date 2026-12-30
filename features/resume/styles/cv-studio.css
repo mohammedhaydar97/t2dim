@@ -364,3 +364,5 @@
 .cv-studio .sheet .itm:has([data-align="right"]){justify-content:flex-end;text-align:right}
 .cv-studio .sheet .row.grow:has([data-align]){flex:1}
 .cv-studio .sheet li:is([data-align="center"],[data-align="right"]){list-style-position:inside}
+.cv-studio .sheet nb{font-weight:400}
+.cv-studio .sheet ni{font-style:normal}

@@ -1,6 +1,7 @@
 /**
  * Light inline formatting inside text fields. The stored value is the text with
- * a few tags in it: <b> <i> <u> <sub> <sup> and <a href>. Everything else is
+ * a few tags in it: <b> <i> <u> <sub> <sup> and <a href>, plus <nb> and <ni> for text that is not bold or
+ * not italic where the template would make it so. Everything else is
  * escaped, so the markup is always safe to put into the page. A <left>,
  * <center> or <right> around the whole text sets how it is aligned.
  */
@@ -54,6 +55,11 @@ export function serialize(root: Node): string {
       const h = safeHref(el.getAttribute('href') || '')
       if (h) { open = `<a href="${escAttr(h)}">`; close = '</a>' }
     }
+    // Switching bold or italic off arrives as a style on whatever element the browser chose.
+    const weight = el.style?.fontWeight
+    if (weight === 'normal' || weight === '400') { open += '<nb>'; close = '</nb>' + close }
+    if (el.style?.fontStyle === 'normal') { open += '<ni>'; close = '</ni>' + close }
+    if (tag === 'NB' || tag === 'NI') { open = `<${tag.toLowerCase()}>`; close = `</${tag.toLowerCase()}>` }
     out += open
     el.childNodes.forEach(walk)
     out += close
@@ -84,7 +90,7 @@ export function plain(markup: string): string {
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
 }
 
-const TAG = /<\/?(b|i|u|sub|sup|a|left|center|right)(\s[^>]*)?>/gi
+const TAG = /<\/?(b|i|u|sub|sup|a|nb|ni|left|center|right)(\s[^>]*)?>/gi
 
 /** Only the words: no formatting and no link addresses. */
 export const bare = (markup: string) => String(markup || '').replace(TAG, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
